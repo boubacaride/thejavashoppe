@@ -1,0 +1,22 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "thejavashoppe.com" }],
+      "destination": "https://thejavashoppe.org/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.thejavashoppe.com" }],
+      "destination": "https://thejavashoppe.org/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.thejavashoppe.org" }],
+      "destination": "https://thejavashoppe.org/:path*",
+      "permanent": true
+    }
+  ]
+}

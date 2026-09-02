@@ -1,174 +1,233 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Java Shoppe — Community Coffee House &amp; Gathering Space, Akron, Ohio</title>
-<meta name="description" content="The Java Shoppe is Akron's community coffee house and gathering space: coffee, conversation, recovery meetings, live events, and a room you can make your own.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,50;1,9..144,400..700&family=Karla:ital,wght@0,300..800;1,300..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Java Shoppe · Akron's Community Coffee House</title>
+  <meta name="description" content="The Java Shoppe is Akron's community coffee house and gathering place: coffee, live music, recovery meetings, open mic nights, and room for your next event." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="#top">The&nbsp;Java&nbsp;Shoppe<span class="brand-dot">.</span></a>
-    <nav aria-label="Main">
+  <!-- 1. NAV -->
+  <header class="nav">
+    <a class="nav-brand" href="#top">The Java Shoppe.</a>
+    <nav class="nav-links" id="navLinks">
       <a href="#space">The Space</a>
       <a href="#happens">What Happens Here</a>
       <a href="#host">Host an Event</a>
-      <a href="#visit" class="nav-cta">Visit Us</a>
+      <a class="btn btn-dark btn-sm" href="#visit">Visit Us</a>
     </nav>
-  </div>
-</header>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+  </header>
 
-<main id="main">
+  <!-- 2. HERO -->
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <p class="label">Akron, Ohio · Community Coffee House</p>
+      <h1>A cup of coffee,<br /><em>a room full of neighbors.</em></h1>
+      <p class="body-lg">More than forty seats, a stage, and a door that's open to everyone. The Java Shoppe is where Akron meets, over good coffee, live music, and honest conversation.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-dark" href="#happens">See what happens here
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <a class="btn btn-outline" href="tel:+13303108535">📞 (330) 310-8535</a>
+      </div>
+    </div>
+    <div class="hero-photo img-frame">
+      <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=900&h=1100&fit=crop&auto=format" alt="Warm coffee shop interior" />
+      <div class="hero-overlay"></div>
+    </div>
+  </section>
 
-<!-- ============ HERO ============ -->
-<section class="hero" id="top">
-  <div class="hero-texture" aria-hidden="true"></div>
-  <div class="wrap hero-inner">
-    <p class="kicker reveal">Akron, Ohio · Community Coffee House</p>
-    <h1 class="reveal d1">A cup of coffee,<br><em>a room full of neighbors.</em></h1>
-    <p class="lede reveal d2">The Java Shoppe is a gathering place. Come for the coffee, stay for the conversation, the meetings that matter, the music, and the people. Everyone has a seat here.</p>
-    <div class="hero-actions reveal d3">
-      <a class="btn btn-dark" href="#happens">See what happens here</a>
-      <a class="btn btn-ghost" href="tel:+13303108535">Call us · (330) 310‑8535</a>
+  <!-- 3. TICKER -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Good Company <i>·</i> Coffee <i>·</i> Community <i>·</i> Recovery <i>·</i> Live Music <i>·</i> Meetings <i>·</i> Open Mic <i>·</i> Neighbors <i>·</i> </span><span>Good Company <i>·</i> Coffee <i>·</i> Community <i>·</i> Recovery <i>·</i> Live Music <i>·</i> Meetings <i>·</i> Open Mic <i>·</i> Neighbors <i>·</i> </span><span>Good Company <i>·</i> Coffee <i>·</i> Community <i>·</i> Recovery <i>·</i> Live Music <i>·</i> Meetings <i>·</i> Open Mic <i>·</i> Neighbors <i>·</i> </span><span>Good Company <i>·</i> Coffee <i>·</i> Community <i>·</i> Recovery <i>·</i> Live Music <i>·</i> Meetings <i>·</i> Open Mic <i>·</i> Neighbors <i>·</i> </span>
     </div>
   </div>
-  <div class="hero-marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span>Coffee · Community · Recovery · Music · Meetings · Good Company ·&nbsp;</span>
-      <span>Coffee · Community · Recovery · Music · Meetings · Good Company ·&nbsp;</span>
-    </div>
-  </div>
-</section>
 
-<!-- ============ THE SPACE ============ -->
-<section class="space" id="space">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="kicker">The Space</p>
-      <h2>Built for people to <em>come together</em></h2>
-    </div>
+  <!-- 4. THE SPACE -->
+  <section class="space" id="space">
+    <p class="label">The Space</p>
     <div class="space-grid">
-      <div class="space-card big">
-        <span class="space-num">40+</span>
-        <h3>Seats in the house</h3>
-        <p>Room for forty-plus friends, with a layout we rearrange to fit your gathering, from circle-of-chairs to full-house rows.</p>
+      <div class="img-frame space-photo">
+        <img src="https://images.unsplash.com/photo-1453614512568-c4024d13c247?w=900&h=680&fit=crop&auto=format" alt="A warm coffee house counter" />
       </div>
-      <div class="space-card">
-        <span class="space-ico" aria-hidden="true">🎤</span>
-        <h3>A real stage</h3>
-        <p>For open mics, speakers, music nights, and anyone with something to say.</p>
-      </div>
-      <div class="space-card">
-        <span class="space-ico" aria-hidden="true">📺</span>
-        <h3>Two 65″ screens</h3>
-        <p>Presentations, watch parties, and hybrid meetings that look sharp.</p>
-      </div>
-      <div class="space-card">
-        <span class="space-ico" aria-hidden="true">🎥</span>
-        <h3>Hybrid‑meeting gear</h3>
-        <p>Join from the room or from home. Our setup keeps everyone in the conversation.</p>
-      </div>
-      <div class="space-card">
-        <span class="space-ico" aria-hidden="true">🍳</span>
-        <h3>Full kitchen</h3>
-        <p>Coffee, warm food, and the smell of something good on the way.</p>
+      <div class="space-copy">
+        <h2>Built for people to come together.</h2>
+        <p>Over forty seats under one warm roof, with a real stage for live music and readings, two 65-inch screens, and full hybrid-meeting gear so nobody gets left out of the room.</p>
+        <p>There's a working kitchen behind it all, which means your book club, board meeting, or family gathering comes with more than just coffee. Pull up a chair; the space does the rest.</p>
+        <a class="text-link" href="#host">See the full space →</a>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ============ WHAT HAPPENS HERE ============ -->
-<section class="happens" id="happens">
-  <div class="wrap happens-inner">
-    <div class="happens-copy">
-      <p class="kicker light">What Happens Here</p>
-      <h2>More than coffee.<br><em>A place to belong.</em></h2>
-      <p>Some rooms just serve drinks. This one holds people up. Through the week, The Java Shoppe hosts the moments that make a neighborhood feel like a community.</p>
-      <a class="btn btn-cream" href="#visit">Come see for yourself</a>
-    </div>
-    <ul class="happens-list">
-      <li>
-        <h3>Recovery &amp; support meetings</h3>
-        <p>A safe, welcoming room for recovery groups and support circles. Judgment stays at the door.</p>
-      </li>
-      <li>
-        <h3>Community gatherings</h3>
-        <p>Neighborhood meetings, celebrations, game nights, and the kind of fun that doesn't need a screen.</p>
-      </li>
-      <li>
-        <h3>Live events &amp; open mic</h3>
-        <p>Music, poetry, speakers, and local talent on our stage. Come perform or come applaud.</p>
-      </li>
-      <li>
-        <h3>The shop</h3>
-        <p>Coffee and goods from the counter. Grab a cup, browse a while, talk to somebody new.</p>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<!-- ============ HOST ============ -->
-<section class="host" id="host">
-  <div class="wrap host-inner">
-    <div class="host-frame">
-      <p class="kicker">Host Your Event</p>
-      <h2>Need a room? <em>This one's ready.</em></h2>
-      <p class="lede">Book The Java Shoppe for your meeting, party, workshop, or program. Seating for 40+, a stage, two big screens, hybrid‑meeting equipment, and a kitchen, with people who'll help you set it up right.</p>
-      <div class="hero-actions">
-        <a class="btn btn-dark" href="tel:+13303108535">Call to book · (330) 310‑8535</a>
+    <div class="space-pair">
+      <div class="img-frame ratio-3-2">
+        <img src="https://images.unsplash.com/photo-1742549626436-bf3c11dab212?w=900&h=600&fit=crop&auto=format" alt="Latte art on a wooden table" />
       </div>
-      <p class="fine">Tell us what you're planning and we'll make the room fit it.</p>
+      <div class="img-frame ratio-3-2">
+        <img src="https://images.unsplash.com/photo-1772471586699-a770c551f442?w=900&h=600&fit=crop&auto=format" alt="Two friends laughing over coffee" />
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============ VISIT ============ -->
-<section class="visit" id="visit">
-  <div class="wrap visit-inner">
-    <div>
-      <p class="kicker light">Visit Us</p>
-      <h2>Come by. <em>Say hello.</em></h2>
-      <p>We're in Akron, Ohio. The coffee's on and the door is open.</p>
+  <!-- 5. WHAT HAPPENS HERE -->
+  <section class="happens" id="happens">
+    <div class="happens-head">
+      <div>
+        <p class="label">What Happens Here</p>
+        <h2>More than coffee.<br /><em>Much more.</em></h2>
+      </div>
+      <p class="happens-intro">Every week the room changes shape: mornings of quiet conversation, evenings of music, and meetings where people show up for each other. That's the point of the place.</p>
     </div>
-    <div class="visit-card">
-      <p class="visit-label">Call or text</p>
-      <a class="visit-phone" href="tel:+13303108535">(330) 310‑8535</a>
-      <p class="visit-label">Location</p>
-      <p class="visit-line">Akron, Ohio</p>
-      <p class="fine">Hours and address details, ask us by phone while we finish this page.</p>
+    <div class="happens-cards">
+      <article class="card">
+        <div class="card-top">
+          <span class="icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>
+          </span>
+          <span class="tag">Daily</span>
+        </div>
+        <h3>Coffee &amp; Conversation</h3>
+        <p>Good beans, no rush. Come alone with a book or bring the whole crew; the tables are big and the refills are friendly.</p>
+      </article>
+      <article class="card">
+        <div class="card-top">
+          <span class="icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          <span class="tag">Weekly</span>
+        </div>
+        <h3>Recovery Meetings</h3>
+        <p>A safe, steady room for the meetings that matter most. Privacy respected, coffee on, and a community that keeps showing up.</p>
+      </article>
+      <article class="card">
+        <div class="card-top">
+          <span class="icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </span>
+          <span class="tag">Live</span>
+        </div>
+        <h3>Music &amp; Open Mic</h3>
+        <p>A real stage, real sound, and a crowd that actually listens. Bring your guitar, your poems, or just your applause.</p>
+      </article>
     </div>
-  </div>
-</section>
+  </section>
 
-</main>
+  <!-- 6. UPCOMING EVENTS -->
+  <section class="events">
+    <div class="events-head">
+      <div>
+        <p class="label">Upcoming Events</p>
+        <h2>This week at The Java Shoppe.</h2>
+      </div>
+      <a class="text-link" href="https://www.facebook.com/thejavashoppe/" target="_blank" rel="noopener">Full calendar →</a>
+    </div>
+    <div class="events-list">
+      <a class="event-row" href="https://www.facebook.com/thejavashoppe/" target="_blank" rel="noopener">
+        <span class="date-badge"><span class="date-month">Sep</span><span class="date-day">10</span></span>
+        <span class="event-main">
+          <h3>Thursday Open Mic</h3>
+          <p>Sign-ups at 6, first act at 7. Music, poetry, comedy, whatever you've got.</p>
+        </span>
+        <span class="event-tag">Music</span>
+      </a>
+      <a class="event-row" href="https://www.facebook.com/thejavashoppe/" target="_blank" rel="noopener">
+        <span class="date-badge"><span class="date-month">Sep</span><span class="date-day">14</span></span>
+        <span class="event-main">
+          <h3>Neighborhood Book Club</h3>
+          <p>This month's pick, warm drinks, and a table full of opinions. New faces welcome.</p>
+        </span>
+        <span class="event-tag">Community</span>
+      </a>
+      <a class="event-row" href="https://www.facebook.com/thejavashoppe/" target="_blank" rel="noopener">
+        <span class="date-badge"><span class="date-month">Sep</span><span class="date-day">18</span></span>
+        <span class="event-main">
+          <h3>Small Business Meetup</h3>
+          <p>Akron makers and owners swapping notes, on the big screens and over good coffee.</p>
+        </span>
+        <span class="event-tag">Meetings</span>
+      </a>
+    </div>
+  </section>
 
-<footer class="foot">
-  <div class="wrap foot-inner">
-    <p class="brand foot-brand">The Java Shoppe<span class="brand-dot">.</span></p>
-    <p>Community coffee house &amp; gathering space · Akron, Ohio</p>
-    <p><a href="tel:+13303108535">(330) 310‑8535</a></p>
-    <p class="fine">© <span id="yr">2026</span> The Java Shoppe. All rights reserved.</p>
-  </div>
-</footer>
+  <!-- 7. HOST AN EVENT -->
+  <section class="host" id="host">
+    <img class="host-bg" src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1600&h=800&fit=crop&auto=format" alt="" />
+    <div class="host-inner">
+      <div>
+        <p class="label label-cream">Host an Event</p>
+        <h2>Your next gathering starts here.</h2>
+      </div>
+      <div class="host-actions">
+        <a class="btn btn-accent" href="tel:+13303108535">Plan your event →</a>
+        <a class="host-phone" href="tel:+13303108535">or call (330) 310-8535</a>
+      </div>
+    </div>
+  </section>
 
-<script>
-document.getElementById('yr').textContent = new Date().getFullYear();
-// Scroll reveals
-const io = new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
-},{threshold:.15});
-document.querySelectorAll('.space-card, .happens-list li, .host-frame, .visit-card, .happens-copy, .visit-inner > div:first-child').forEach(el=>{
-  el.classList.add('will-reveal'); io.observe(el);
-});
-</script>
+  <!-- 8. TESTIMONIAL -->
+  <section class="testimonial">
+    <p class="label">From the Community</p>
+    <blockquote>&ldquo;This place saved my life. I don't mean that metaphorically. I mean I came in for a meeting, and I never stopped coming back.&rdquo;</blockquote>
+    <p class="attribution">Marcus T., Akron resident</p>
+  </section>
+
+  <!-- 9. FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <p class="footer-name">The Java Shoppe.</p>
+        <p class="footer-tagline">Akron's community coffee house and gathering place. The coffee's on and the door is open.</p>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/thejavashoppe/" target="_blank" rel="noopener" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="tel:+13303108535" aria-label="Call The Java Shoppe"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+        </div>
+      </div>
+      <div id="visit">
+        <p class="label">Visit</p>
+        <p class="footer-line">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+          <a href="https://maps.google.com/?q=1078+Brown+St,+Akron,+OH+44301" target="_blank" rel="noopener">1078 Brown St,<br />Akron, OH 44301</a>
+        </p>
+      </div>
+      <div>
+        <p class="label">Hours</p>
+        <p class="footer-line">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Mon–Fri 6am–9pm<br />Sat–Sun 7am–8pm</span>
+        </p>
+      </div>
+      <div>
+        <p class="label">Navigate</p>
+        <div class="footer-nav">
+          <a href="#space">The Space</a>
+          <a href="#happens">What Happens Here</a>
+          <a href="#host">Host an Event</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 The Java Shoppe. All rights reserved.</p>
+      <a href="tel:+13303108535">(330) 310-8535</a>
+    </div>
+  </footer>
+
+  <script>
+    var t = document.getElementById('navToggle');
+    var l = document.getElementById('navLinks');
+    t.addEventListener('click', function () {
+      var open = l.classList.toggle('open');
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    l.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') l.classList.remove('open');
+    });
+  </script>
 </body>
 </html>

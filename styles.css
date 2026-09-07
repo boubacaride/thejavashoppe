@@ -559,6 +559,59 @@ a { color: inherit; text-decoration: none; }
 .r-check { flex-direction: row !important; align-items: center; gap: 0.6rem !important; }
 .r-check input { width: 18px; height: 18px; accent-color: var(--accent); }
 
+.r-cart-step {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-top: 0.4rem;
+}
+.r-cart-step .r-hint { text-transform: none; letter-spacing: 0; font-family: 'DM Sans', sans-serif; color: var(--muted-foreground); }
+.r-cart-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.r-addon {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 0.85rem 1rem;
+}
+.r-addon-info { flex: 1; min-width: 0; }
+.r-addon-name { font-weight: 500; font-size: 0.92rem; }
+.r-addon-desc { font-size: 0.78rem; color: var(--muted-foreground); margin-top: 0.15rem; }
+.r-addon-price { font-family: 'Playfair Display', serif; font-size: 1.15rem; white-space: nowrap; }
+.r-addon-price span { font-family: 'DM Sans', sans-serif; font-size: 0.75rem; color: var(--muted-foreground); }
+.r-addon-btn {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--primary);
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.r-addon-btn.on { background: var(--primary); color: var(--primary-foreground); }
+.r-addon-qty { display: flex; align-items: center; gap: 0.6rem; }
+.r-addon-qty button {
+  font: inherit;
+  font-size: 1rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--primary);
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+  line-height: 1;
+}
+.r-addon-qty span { min-width: 1.1rem; text-align: center; font-weight: 500; }
+@media (max-width: 479px) {
+  .r-addon { flex-wrap: wrap; }
+  .r-addon-info { flex-basis: 100%; }
+  .r-addon-price { margin-right: auto; }
+}
 .r-est-total { border-top: 1px solid var(--border); padding-top: 1.1rem; }
 .r-est-lines p { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted-foreground); margin-bottom: 0.3rem; }
 .r-est-sum { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; margin-top: 0.6rem; }

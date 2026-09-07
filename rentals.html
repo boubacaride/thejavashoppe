@@ -62,7 +62,7 @@
         <ul>
           <li>Room, tables, chairs, Wi-Fi, one monitor with HDMI</li>
           <li>Sign during the intro month: four hours for the price of three, locked for your term</li>
-          <li>Add-ons: coffee service, premium hybrid package $25 per event</li>
+          <li>Add-ons: coffee service, extra 65&Prime; screens $10 each, premium hybrid package $25 per event</li>
         </ul>
       </article>
 
@@ -75,7 +75,7 @@
           <li>Room, tables, chairs, Wi-Fi, one monitor with HDMI</li>
           <li>Same four-for-three lock-in when signed during the intro month</li>
           <li>3-month minimum, 6 and 12 month options, 30-day notice after term</li>
-          <li>Add-ons: coffee service, premium hybrid package $25 per event</li>
+          <li>Add-ons: coffee service, extra 65&Prime; screens $10 each, premium hybrid package $25 per event</li>
         </ul>
       </article>
 
@@ -85,8 +85,8 @@
         <p class="r-note">4-hour minimum · Friday and Saturday evenings +20%</p>
         <ul>
           <li>Refundable deposit: $100 weeknights, $200 Friday and Saturday</li>
-          <li>Kitchen available for a flat fee, ask when booking</li>
-          <li>Add-ons: coffee service, premium hybrid package</li>
+          <li>Kitchen use $50 flat fee</li>
+          <li>Add-ons: coffee service, extra screens, hybrid package, kitchen</li>
         </ul>
       </article>
 
@@ -158,6 +158,7 @@
       <p>Pick your booking, your hours, your guests and your coffee. The total updates as you go. Call us and it's yours.</p>
     </div>
     <form class="r-est-form" onsubmit="return false">
+      <p class="r-cart-step">1 · The room</p>
       <label>Booking type
         <select id="estType">
           <option value="recovery">Recovery meeting · $8/hr</option>
@@ -169,22 +170,63 @@
           <option value="evening-weekend">Evening event · Fri or Sat +20%</option>
         </select>
       </label>
-      <label>Hours <span class="r-hint" id="estMinHint"></span>
-        <input type="number" id="estHours" min="1" max="12" step="0.5" value="2" />
-      </label>
-      <label>Guests <span class="r-hint">(room holds up to 40)</span>
-        <input type="number" id="estGuests" min="1" max="40" step="1" value="10" />
-      </label>
-      <label>Coffee service
-        <select id="estCoffee">
+      <div class="r-cart-pair">
+        <label>Hours <span class="r-hint" id="estMinHint"></span>
+          <input type="number" id="estHours" min="1" max="12" step="0.5" value="2" />
+        </label>
+        <label>Guests <span class="r-hint">(up to 40)</span>
+          <input type="number" id="estGuests" min="1" max="40" step="1" value="10" />
+        </label>
+      </div>
+
+      <p class="r-cart-step">2 · Add-ons <span class="r-hint">every extra is optional, the total updates as you add</span></p>
+
+      <div class="r-addon" data-addon="hybrid">
+        <div class="r-addon-info">
+          <p class="r-addon-name">Premium hybrid package</p>
+          <p class="r-addon-desc">All three monitors, webcam, speakerphone, tech check</p>
+        </div>
+        <p class="r-addon-price">$25</p>
+        <button type="button" class="r-addon-btn" id="addHybrid" aria-pressed="false">Add</button>
+      </div>
+
+      <div class="r-addon" data-addon="monitor">
+        <div class="r-addon-info">
+          <p class="r-addon-name">Extra 65&Prime; screen</p>
+          <p class="r-addon-desc">One monitor with HDMI is included, add up to 2 more</p>
+        </div>
+        <p class="r-addon-price">$10<span> each</span></p>
+        <div class="r-addon-qty">
+          <button type="button" aria-label="Remove a screen" id="monMinus">&minus;</button>
+          <span id="monQty">0</span>
+          <button type="button" aria-label="Add a screen" id="monPlus">+</button>
+        </div>
+      </div>
+
+      <div class="r-addon" data-addon="kitchen">
+        <div class="r-addon-info">
+          <p class="r-addon-name">Kitchen use</p>
+          <p class="r-addon-desc">Flat fee for the event</p>
+        </div>
+        <p class="r-addon-price">$50</p>
+        <button type="button" class="r-addon-btn" id="addKitchen" aria-pressed="false">Add</button>
+      </div>
+
+      <div class="r-addon">
+        <div class="r-addon-info">
+          <p class="r-addon-name">Coffee service</p>
+          <p class="r-addon-desc">Covers 10 guests, small per-guest rate after that</p>
+        </div>
+        <select id="estCoffee" class="r-addon-select">
           <option value="none">None</option>
-          <option value="basic">Basic · $20 + $2/extra guest</option>
-          <option value="pro">Professional · $35 + $3/extra guest</option>
-          <option value="exec">Executive · $50 + $5/extra guest</option>
+          <option value="basic">Basic · $20</option>
+          <option value="pro">Professional · $35</option>
+          <option value="exec">Executive · $50</option>
         </select>
-      </label>
-      <label class="r-check"><input type="checkbox" id="estHybrid" /> Premium hybrid package · $25</label>
+      </div>
+
       <div class="r-est-total">
+        <p class="r-cart-step">3 · Your booking</p>
         <div id="estBreakdown" class="r-est-lines"></div>
         <p class="r-est-sum">Estimated total <strong id="estTotal">$0</strong></p>
         <p class="r-est-fine" id="estDeposit"></p>
@@ -219,6 +261,8 @@
       'evening-weekend': { hr: 60, min: 4, deposit: 200 }
     };
     var COFFEE = { none: null, basic: { base: 20, per: 2 }, pro: { base: 35, per: 3 }, exec: { base: 50, per: 5 } };
+    var ADDONS = { hybrid: 25, monitor: 10, kitchen: 50, monitorMax: 2 };
+    var cart = { hybrid: false, kitchen: false, monitors: 0 };
     var $ = function (id) { return document.getElementById(id); };
     var money = function (n) { return '$' + (Math.round(n * 100) / 100).toLocaleString('en-US'); };
 
@@ -246,6 +290,13 @@
       }
 
       var total = room;
+      if (cart.hybrid) { lines.push(['Premium hybrid package', ADDONS.hybrid]); total += ADDONS.hybrid; }
+      if (cart.monitors > 0) {
+        var mon = cart.monitors * ADDONS.monitor;
+        lines.push(['Extra 65″ screen × ' + cart.monitors, mon]);
+        total += mon;
+      }
+      if (cart.kitchen) { lines.push(['Kitchen use', ADDONS.kitchen]); total += ADDONS.kitchen; }
       var c = COFFEE[$('estCoffee').value];
       if (c) {
         var extra = Math.max(guests - 10, 0);
@@ -253,7 +304,6 @@
         lines.push(['Coffee service (' + guests + ' guests)', coffee]);
         total += coffee;
       }
-      if ($('estHybrid').checked) { lines.push(['Hybrid meeting package', 25]); total += 25; }
 
       $('estBreakdown').innerHTML = lines.map(function (ln) {
         return '<p><span>' + ln[0] + '</span><span>' + money(ln[1]) + '</span></p>';
@@ -263,9 +313,31 @@
         ? 'Plus a refundable deposit of ' + money(r.deposit) + '. Kitchen available for a flat fee, ask when booking.'
         : '';
     }
-    ['estType', 'estHours', 'estGuests', 'estCoffee', 'estHybrid'].forEach(function (id) {
+    ['estType', 'estHours', 'estGuests', 'estCoffee'].forEach(function (id) {
       $(id).addEventListener('input', estimate);
       $(id).addEventListener('change', estimate);
+    });
+
+    function toggleBtn(btn, key) {
+      btn.addEventListener('click', function () {
+        cart[key] = !cart[key];
+        btn.textContent = cart[key] ? 'Added ✓' : 'Add';
+        btn.setAttribute('aria-pressed', cart[key] ? 'true' : 'false');
+        btn.classList.toggle('on', cart[key]);
+        estimate();
+      });
+    }
+    toggleBtn($('addHybrid'), 'hybrid');
+    toggleBtn($('addKitchen'), 'kitchen');
+    $('monPlus').addEventListener('click', function () {
+      cart.monitors = Math.min(cart.monitors + 1, ADDONS.monitorMax);
+      $('monQty').textContent = cart.monitors;
+      estimate();
+    });
+    $('monMinus').addEventListener('click', function () {
+      cart.monitors = Math.max(cart.monitors - 1, 0);
+      $('monQty').textContent = cart.monitors;
+      estimate();
     });
     estimate();
   </script>

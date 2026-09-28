@@ -624,6 +624,31 @@ a { color: inherit; text-decoration: none; }
   /* When the coffee row wraps on a phone, let the dropdown go full width. */
   .r-addon-select { max-width: 100%; width: 100%; }
 }
+/* Booking request form (emails info@thejavashoppe.org) */
+.r-book { margin-top: 1.6rem; border-top: 1px solid var(--border); padding-top: 1.4rem; }
+.r-book-note { color: var(--muted-foreground); font-size: 0.9rem; margin: 0.3rem 0 1.1rem; }
+.r-book-form { display: flex; flex-direction: column; gap: 1.1rem; }
+.r-book-form label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; font-weight: 500; min-width: 0; }
+.r-book-form input, .r-book-form textarea {
+  font: inherit;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+}
+.r-book-form textarea { min-height: 3.5rem; resize: vertical; }
+.r-book-form input:focus, .r-book-form textarea:focus { outline: 2px solid var(--ring); outline-offset: 1px; }
+.r-book-form .btn-accent { margin-top: 0.2rem; }
+.r-book-alt { font-size: 0.9rem; color: var(--muted-foreground); text-align: center; }
+.r-book-alt a { color: var(--primary); }
+.r-book-done { padding: 1.5rem; background: var(--secondary); border: 1px solid var(--accent); }
+.r-book-ok { font-weight: 600; color: var(--primary); margin-bottom: 0.4rem; }
+.r-book-done p { color: var(--foreground); }
+.r-book-err { color: #b00020; font-weight: 500; }
+
 .r-est-total { border-top: 1px solid var(--border); padding-top: 1.1rem; }
 .r-est-lines p { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted-foreground); margin-bottom: 0.3rem; }
 .r-est-sum { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; margin-top: 0.6rem; }

@@ -157,7 +157,7 @@
       <h2>Estimate your event.</h2>
       <p>Pick your booking, your hours, your guests and your coffee. The total updates as you go. Call us and it's yours.</p>
     </div>
-    <form class="r-est-form" onsubmit="return false">
+    <div class="r-est-form">
       <p class="r-cart-step">1 · The room</p>
       <label>Booking type
         <select id="estType">
@@ -231,8 +231,33 @@
         <p class="r-est-sum">Estimated total <strong id="estTotal">$0</strong></p>
         <p class="r-est-fine" id="estDeposit"></p>
       </div>
-      <a class="btn btn-accent" href="tel:+13303108535">Book it · (330) 310-8535</a>
-    </form>
+      <div class="r-book" id="bookBlock">
+        <p class="r-cart-step">4 · Request this booking</p>
+        <p class="r-book-note">Send it over and the Java Shoppe will call you to confirm the date and lock it in. No payment now.</p>
+        <form id="bookForm" class="r-book-form">
+          <label>Your name
+            <input type="text" id="bkName" name="name" required autocomplete="name" />
+          </label>
+          <div class="r-cart-pair">
+            <label>Phone
+              <input type="tel" id="bkPhone" name="phone" required autocomplete="tel" />
+            </label>
+            <label>Email
+              <input type="email" id="bkEmail" name="email" required autocomplete="email" />
+            </label>
+          </div>
+          <label>Preferred date &amp; time
+            <input type="text" id="bkWhen" name="preferred_time" placeholder="e.g. Sat Oct 18, 2–4pm" />
+          </label>
+          <label>Anything we should know? <span class="r-hint">(optional)</span>
+            <textarea id="bkNotes" name="notes" rows="2"></textarea>
+          </label>
+          <button type="submit" class="btn btn-accent" id="bkSubmit">Send booking request</button>
+          <p class="r-book-alt">or call <a href="tel:+13303108535">(330) 310-8535</a></p>
+        </form>
+        <div id="bookDone" class="r-book-done" hidden></div>
+      </div>
+    </div>
   </section>
 
   <!-- FOOTER STRIP -->
@@ -340,6 +365,61 @@
       estimate();
     });
     estimate();
+
+    // ---- booking request → info@thejavashoppe.org ----
+    // Uses FormSubmit as a no-backend relay. On the FIRST submission it emails
+    // an activation link to info@; click it once and every booking after flows
+    // straight in. The tel: fallback stays for anyone who'd rather call.
+    var BOOK_ENDPOINT = 'https://formsubmit.co/ajax/info@thejavashoppe.org';
+    var clean = function (s) { return String(s).replace(/[<>]/g, ''); };
+    var bf = $('bookForm');
+    bf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = $('bkName').value.trim();
+      var phone = $('bkPhone').value.trim();
+      var email = $('bkEmail').value.trim();
+      if (!name || !phone || !email) return;
+
+      var typeLabel = $('estType').options[$('estType').selectedIndex].text;
+      var lines = [].map.call($('estBreakdown').querySelectorAll('p'), function (p) {
+        var s = p.querySelectorAll('span');
+        return s[0].textContent + ' — ' + s[1].textContent;
+      });
+      var summary = 'Booking type: ' + typeLabel + '\n' + lines.join('\n') +
+        '\nEstimated total: ' + $('estTotal').textContent;
+
+      var btn = $('bkSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      fetch(BOOK_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          name: name,
+          phone: phone,
+          email: email,
+          preferred_time: $('bkWhen').value.trim() || '(not specified)',
+          notes: $('bkNotes').value.trim() || '(none)',
+          booking: summary,
+          _subject: 'New event booking request — ' + name,
+          _template: 'table',
+          _captcha: 'false'
+        })
+      }).then(function (r) { return r.json(); }).then(function () {
+        bf.hidden = true;
+        var d = $('bookDone');
+        d.hidden = false;
+        d.innerHTML = '<p class="r-book-ok">✓ Thanks, ' + clean(name) + '. Your request is in.</p>' +
+          '<p>The Java Shoppe will call you at ' + clean(phone) +
+          ' to confirm the date. Estimated total ' + $('estTotal').textContent + '.</p>';
+      }).catch(function () {
+        btn.disabled = false;
+        btn.textContent = 'Send booking request';
+        var d = $('bookDone');
+        d.hidden = false;
+        d.innerHTML = '<p class="r-book-err">Sorry, that did not go through. Please call (330) 310-8535 and we will book you right away.</p>';
+      });
+    });
   </script>
 </body>
 </html>

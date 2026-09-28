@@ -545,7 +545,7 @@ a { color: inherit; text-decoration: none; }
 .r-est-copy p { color: var(--muted-foreground); max-width: 30rem; }
 
 .r-est-form { background: var(--card); border: 1px solid var(--border); padding: 2rem 1.8rem; display: flex; flex-direction: column; gap: 1.1rem; }
-.r-est-form label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; font-weight: 500; }
+.r-est-form label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; font-weight: 500; min-width: 0; }
 .r-est-form select, .r-est-form input[type="number"] {
   font: inherit;
   padding: 0.65rem 0.8rem;
@@ -553,6 +553,8 @@ a { color: inherit; text-decoration: none; }
   background: var(--background);
   color: var(--foreground);
   min-height: 44px;
+  width: 100%;
+  min-width: 0;
 }
 .r-est-form select:focus, .r-est-form input:focus { outline: 2px solid var(--ring); outline-offset: 1px; }
 .r-hint { font-weight: 400; color: var(--muted-foreground); font-size: 0.78rem; }
@@ -611,6 +613,9 @@ a { color: inherit; text-decoration: none; }
   .r-addon { flex-wrap: wrap; }
   .r-addon-info { flex-basis: 100%; }
   .r-addon-price { margin-right: auto; }
+  /* Stack the two-up date/guests fields so they never force the form
+     wider than a narrow phone (fixed the 320px estimator overflow). */
+  .r-cart-pair { grid-template-columns: 1fr; }
 }
 .r-est-total { border-top: 1px solid var(--border); padding-top: 1.1rem; }
 .r-est-lines p { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted-foreground); margin-bottom: 0.3rem; }

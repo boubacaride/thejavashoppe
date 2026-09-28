@@ -553,9 +553,14 @@ a { color: inherit; text-decoration: none; }
   background: var(--background);
   color: var(--foreground);
   min-height: 44px;
-  width: 100%;
   min-width: 0;
 }
+/* Full width only for the stacked fields inside a <label> (booking type,
+   hours, guests) — NOT the inline coffee dropdown in the add-on row. */
+.r-est-form label select, .r-est-form label input[type="number"] { width: 100%; }
+/* Coffee tier dropdown sits compact at the end of its flex row, beside the
+   description, instead of stretching full-width and crushing the text. */
+.r-addon-select { flex: 0 1 auto; width: auto; max-width: 60%; }
 .r-est-form select:focus, .r-est-form input:focus { outline: 2px solid var(--ring); outline-offset: 1px; }
 .r-hint { font-weight: 400; color: var(--muted-foreground); font-size: 0.78rem; }
 .r-check { flex-direction: row !important; align-items: center; gap: 0.6rem !important; }
@@ -616,6 +621,8 @@ a { color: inherit; text-decoration: none; }
   /* Stack the two-up date/guests fields so they never force the form
      wider than a narrow phone (fixed the 320px estimator overflow). */
   .r-cart-pair { grid-template-columns: 1fr; }
+  /* When the coffee row wraps on a phone, let the dropdown go full width. */
+  .r-addon-select { max-width: 100%; width: 100%; }
 }
 .r-est-total { border-top: 1px solid var(--border); padding-top: 1.1rem; }
 .r-est-lines p { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted-foreground); margin-bottom: 0.3rem; }

@@ -189,7 +189,7 @@ a { color: inherit; text-decoration: none; }
   inset: 0;
   background: rgba(26, 15, 10, 0.15);
 }
-.hero-photo img { position: absolute; inset: 0; }
+.hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---- 3. ticker ---- */
 

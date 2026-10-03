@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Policies · The Java Shoppe</title>
+  <meta name="description" content="Booking, cancellation, house, and privacy policies for The Java Shoppe in Akron." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav-brand" href="index.html">The Java Shoppe.</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html#space">The Space</a>
+      <a href="events.html">Events</a>
+      <a href="rentals.html">Rentals &amp; Pricing</a>
+      <a href="index.html#host">Host an Event</a>
+      <a class="btn btn-dark btn-sm" href="index.html#visit">Visit Us</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+  </header>
+
+  <section class="policy" id="top">
+    <p class="label">House Rules &amp; Policies</p>
+    <h1>Our policies, in plain English.</h1>
+    <p class="policy-intro">Questions about any of this? Call us at <a href="tel:+13303108535">(330) 310-8535</a> or email <a href="mailto:info@thejavashoppe.org">info@thejavashoppe.org</a>.</p>
+
+    <div class="policy-block">
+      <h2>Booking &amp; payment</h2>
+      <ul>
+        <li>A booking request from the website holds your slot once we confirm it by phone or email — the estimated total becomes final at confirmation.</li>
+        <li>Room rentals may require a refundable deposit, returned after the event if the space is left as found.</li>
+        <li>Kitchen use is a flat fee — ask when booking.</li>
+        <li>We accept card and cash at the shop.</li>
+      </ul>
+    </div>
+
+    <div class="policy-block">
+      <h2>Cancellation &amp; rescheduling</h2>
+      <ul>
+        <li>Cancel or reschedule free of charge up to 48 hours before your booking.</li>
+        <li>Cancellations within 48 hours may forfeit the deposit.</li>
+        <li>If we ever have to cancel on you (it's rare), you get a full refund and first pick of a new date.</li>
+      </ul>
+    </div>
+
+    <div class="policy-block">
+      <h2>House rules</h2>
+      <ul>
+        <li>The Java Shoppe is a welcoming, recovery-friendly space: no alcohol, no drugs, no exceptions.</li>
+        <li>Capacity is 40 guests — fire code, not a suggestion.</li>
+        <li>Outside food is welcome for private rentals; coffee service comes from us.</li>
+        <li>You break it, we talk about it like neighbors.</li>
+        <li>Events end by 10pm so the neighborhood sleeps easy.</li>
+      </ul>
+    </div>
+
+    <div class="policy-block">
+      <h2>Privacy</h2>
+      <ul>
+        <li>When you book, we collect your name, phone, and email — only to run your booking and send your receipt.</li>
+        <li>We never sell your information, and we don't send marketing you didn't ask for.</li>
+        <li>Want your details removed? One email to <a href="mailto:info@thejavashoppe.org">info@thejavashoppe.org</a> and it's done.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom">
+      <p>© 2026 The Java Shoppe. All rights reserved. · <a href="policy.html">Policies</a></p>
+      <a href="tel:+13303108535">(330) 310-8535</a>
+    </div>
+  </footer>
+
+  <script>
+    var t = document.getElementById('navToggle');
+    var l = document.getElementById('navLinks');
+    t.addEventListener('click', function () {
+      var open = l.classList.toggle('open');
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    l.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') l.classList.remove('open');
+    });
+  </script>
+</body>
+</html>

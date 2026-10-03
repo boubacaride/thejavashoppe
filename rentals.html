@@ -246,9 +246,13 @@
               <input type="email" id="bkEmail" name="email" required autocomplete="email" />
             </label>
           </div>
-          <label>Preferred date &amp; time
-            <input type="text" id="bkWhen" name="preferred_time" placeholder="e.g. Sat Oct 18, 2–4pm" />
+          <label>Pick your date
+            <input type="date" id="bkDate" name="date" required />
           </label>
+          <div class="r-slot-wrap">
+            <p class="r-slot-label">Pick your start time <span class="r-hint">(grayed out = already booked; length comes from your hours above)</span></p>
+            <div class="r-slots" id="bkSlots"><p class="r-slot-hint">Choose a date to see available times.</p></div>
+          </div>
           <label>Anything we should know? <span class="r-hint">(optional)</span>
             <textarea id="bkNotes" name="notes" rows="2"></textarea>
           </label>
@@ -366,59 +370,120 @@
     });
     estimate();
 
-    // ---- booking request → info@thejavashoppe.org ----
-    // Uses FormSubmit as a no-backend relay. On the FIRST submission it emails
-    // an activation link to info@; click it once and every booking after flows
-    // straight in. The tel: fallback stays for anyone who'd rather call.
-    var BOOK_ENDPOINT = 'https://formsubmit.co/ajax/info@thejavashoppe.org';
-    var clean = function (s) { return String(s).replace(/[<>]/g, ''); };
-    var bf = $('bookForm');
+    // ---- booking request → /api/book (real backend, 2026-10-03) ----
+    // The date+slot picker replaces free-text times (Troy's ask): the whole
+    // day renders, taken hours come back from /api/availability and gray out.
+    var OPEN_H = 8, CLOSE_H = 22;
+    var takenHours = [];
+    var selectedStart = null;
+
+    function slotLabel(h) { return (((h + 11) % 12) + 1) + ':00 ' + (h < 12 ? 'AM' : 'PM'); }
+    function estHoursNow() { return Math.max(1, Math.round(parseFloat($('estHours').value) || 1)); }
+
+    function renderSlots() {
+      var box = $('bkSlots');
+      var date = $('bkDate').value;
+      if (!date) { box.innerHTML = '<p class="r-slot-hint">Choose a date to see available times.</p>'; return; }
+      var dur = estHoursNow();
+      box.innerHTML = '';
+      for (var h = OPEN_H; h < CLOSE_H; h++) {
+        var blocked = h + dur > CLOSE_H;
+        if (!blocked) {
+          for (var k = h; k < h + dur; k++) if (takenHours.indexOf(k) !== -1) { blocked = true; break; }
+        }
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'r-slot' + (blocked ? ' r-slot-taken' : '') + (selectedStart === h ? ' r-slot-sel' : '');
+        btn.textContent = slotLabel(h);
+        btn.disabled = blocked;
+        (function (hh) {
+          btn.addEventListener('click', function () { selectedStart = hh; renderSlots(); });
+        })(h);
+        box.appendChild(btn);
+      }
+    }
+
+    function refreshAvailability() {
+      var date = $('bkDate').value;
+      if (!date) return;
+      selectedStart = null;
+      $('bkSlots').innerHTML = '<p class="r-slot-hint">Checking availability…</p>';
+      fetch('/api/availability?date=' + encodeURIComponent(date))
+        .then(function (r) { return r.json(); })
+        .then(function (d) { takenHours = d.taken || []; renderSlots(); })
+        .catch(function () {
+          takenHours = [];
+          renderSlots();
+        });
+    }
+
+    (function () {
+      var dateInput = $('bkDate');
+      var today = new Date();
+      dateInput.min = today.toISOString().slice(0, 10);
+      dateInput.addEventListener('change', refreshAvailability);
+      $('estHours').addEventListener('change', function () { selectedStart = null; renderSlots(); });
+    })();
+
     bf.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = $('bkName').value.trim();
       var phone = $('bkPhone').value.trim();
       var email = $('bkEmail').value.trim();
+      var date = $('bkDate').value;
       if (!name || !phone || !email) return;
+      var d = $('bookDone');
+      if (!date || selectedStart === null) {
+        d.hidden = false;
+        d.innerHTML = '<p class="r-book-err">Pick a date and an available start time first.</p>';
+        return;
+      }
 
       var typeLabel = $('estType').options[$('estType').selectedIndex].text;
       var lines = [].map.call($('estBreakdown').querySelectorAll('p'), function (p) {
-        var s = p.querySelectorAll('span');
-        return s[0].textContent + ' — ' + s[1].textContent;
+        var sp = p.querySelectorAll('span');
+        return sp[0].textContent + ' — ' + sp[1].textContent;
       });
-      var summary = 'Booking type: ' + typeLabel + '\n' + lines.join('\n') +
-        '\nEstimated total: ' + $('estTotal').textContent;
+      var notes = $('bkNotes').value.trim();
+      var summary = 'Booking type: ' + typeLabel + '\n' + lines.join('\n') + (notes ? '\nNotes: ' + notes : '');
 
       var btn = $('bkSubmit');
       btn.disabled = true;
       btn.textContent = 'Sending…';
-      fetch(BOOK_ENDPOINT, {
+      fetch('/api/book', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: name,
           phone: phone,
           email: email,
-          preferred_time: $('bkWhen').value.trim() || '(not specified)',
-          notes: $('bkNotes').value.trim() || '(none)',
-          booking: summary,
-          _subject: 'New event booking request — ' + name,
-          _template: 'table',
-          _captcha: 'false'
+          date: date,
+          start_hour: selectedStart,
+          hours: estHoursNow(),
+          summary: summary,
+          total: $('estTotal').textContent
         })
-      }).then(function (r) { return r.json(); }).then(function () {
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); }).then(function (res) {
+        if (!res.ok) {
+          btn.disabled = false;
+          btn.textContent = 'Send booking request';
+          if (res.status === 409) refreshAvailability();
+          d.hidden = false;
+          d.innerHTML = '<p class="r-book-err">' + clean((res.j && res.j.error) || 'That did not go through — please call (330) 310-8535.') + '</p>';
+          return;
+        }
         bf.hidden = true;
-        var d = $('bookDone');
         d.hidden = false;
-        d.innerHTML = '<p class="r-book-ok">✓ Thanks, ' + clean(name) + '. Your request is in.</p>' +
-          '<p>The Java Shoppe will call you at ' + clean(phone) +
-          ' to confirm the date. Estimated total ' + $('estTotal').textContent + '.</p>';
+        d.innerHTML = '<p class="r-book-ok">✓ Thanks, ' + clean(name) + '. Your slot is booked.</p>' +
+          '<p>' + (res.j.receiptSent ? 'A receipt is on its way to ' + clean(email) + '.' : 'We got your request.') +
+          ' The Java Shoppe will call you at ' + clean(phone) + ' to confirm the details. Estimated total ' + $('estTotal').textContent + '.</p>';
       }).catch(function () {
         btn.disabled = false;
         btn.textContent = 'Send booking request';
-        var d = $('bookDone');
         d.hidden = false;
         d.innerHTML = '<p class="r-book-err">Sorry, that did not go through. Please call (330) 310-8535 and we will book you right away.</p>';
       });
+
     });
   </script>
 </body>

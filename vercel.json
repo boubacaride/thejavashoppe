@@ -2,21 +2,37 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.thejavashoppe.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.thejavashoppe.com"
+        }
+      ],
       "destination": "https://thejavashoppe.com/:path*",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "thejavashoppe.org" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "thejavashoppe.org"
+        }
+      ],
       "destination": "https://thejavashoppe.com/:path*",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.thejavashoppe.org" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.thejavashoppe.org"
+        }
+      ],
       "destination": "https://thejavashoppe.com/:path*",
       "permanent": true
     }
-  ]
+  ],
+  "cleanUrls": true
 }

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy · The Java Shoppe</title>
+  <meta name="description" content="Privacy Policy for The Java Shoppe, Akron, Ohio: what we collect, how payments are processed, and your rights." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav-brand" href="index.html">The Java Shoppe.</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html#space">The Space</a>
+      <a href="events.html">Events</a>
+      <a href="rentals.html">Rentals &amp; Pricing</a>
+      <a href="index.html#host">Host an Event</a>
+      <a class="btn btn-dark btn-sm" href="index.html#visit">Visit Us</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+  </header>
+
+  <section class="policy" id="top">
+    <p class="label">Privacy Policy</p>
+    <h1>Your information, handled with care.</h1>
+    <p class="policy-intro">Effective date: October 3, 2026 · The Java Shoppe, 1078 Brown St, Akron, OH 44301 · <a href="mailto:info@thejavashoppe.org">info@thejavashoppe.org</a> · (330) 310-8535</p>
+
+    <div class="policy-block">
+      <h2>Who we are</h2>
+      <ul>
+        <li>The Java Shoppe ("we", "us") is a community coffee house and event space in Akron, Ohio. This policy covers thejavashoppe.com and purchases or bookings made with us online or in person.</li>
+      </ul>
+    </div>
+
+    <div class="policy-block">
+      <h2>What we collect</h2>
+      <ul>
+        <li><b>Booking details:</b> your name, phone number, email address, the date and time you request, and your event selections — so we can hold your slot, confirm it, and send your receipt.</li>
+        <li><b>Payment information:</b> when you pay online, your card details go directly to our payment processor, <b>Stripe</b>. We never see or store your full card number on our servers. Stripe processes your payment data under its own privacy policy, available at <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</li>
+        <li><b>Messages you send us:</b> emails, contact forms, and booking notes.</li>
+        <li><b>Basic website logs:</b> our hosting provider records standard technical data (IP address, browser type, pages visited) to keep the site running and secure. We do not run advertising trackers.</li>
+      </ul>
+    </div>
+
+    <div class="policy-block">
+      <h2>How we use it</h2>
+      <ul>
+        <li>To run your booking: confirmations, receipts, reminders, and changes.</li>
+        <li>To process payments through Stripe and, where needed, issue refunds.</li>
+        <li>To answer your questions and keep records our accountant and the law require.</li>
+        <li>We do <b>not</b> sell your personal information, and we do not send marketing you didn't ask for.</li>
+      </ul>
+    </div>
+
+    <div class="policy-block">
+      <h2>Who we share it with</h2>
+      <ul>
+        <li><b>Stripe</b> — payment processing (card data goes to them directly).</li>
+        <li><b>Our service providers</b> — website hosting (Vercel), our booking database (Supabase), and our email provider, strictly to operate the services above.</li>
+        <li><b>Authorities</b> — only if the law requires it.</li>
+        <li>Nobody else. No data brokers, no advertisers.</li>
+      </ul>
+    </div>
+
+    <div class="policy-block">
+      <h2>How long we keep it</h2>
+      <ul>
+        <li>Booking and payment records: as long as needed for our books and tax obligations (typically 7 years).</li>
+        <li>Everything else: only as long as it's useful for serving you.</li>
+      </ul>
+    </div>
+
+    <div class="policy-block">
+      <h2>Your rights</h2>
+      <ul>
+        <li>Ask us what we hold about you, ask us to correct it, or ask us to delete it (where the law doesn't require us to keep it).</li>
+        <li>One email to <a href="mailto:info@thejavashoppe.org">info@thejavashoppe.org</a> does it — we respond within 30 days.</li>
+      </ul>
+    </div>
+
+    <div class="policy-block">
+      <h2>Children</h2>
+      <ul>
+        <li>Our website and online booking are intended for adults. We don't knowingly collect information from children under 13.</li>
+      </ul>
+    </div>
+
+    <div class="policy-block">
+      <h2>Changes</h2>
+      <ul>
+        <li>If this policy changes, the new version appears on this page with a new effective date.</li>
+      </ul>
+    </div>
+
+    <p class="policy-intro">See also our <a href="policy.html">booking &amp; house policies</a>.</p>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom">
+      <p>© 2026 The Java Shoppe. All rights reserved. · <a href="policy.html">Policies</a> · <a href="privacy.html">Privacy Policy</a></p>
+      <a href="tel:+13303108535">(330) 310-8535</a>
+    </div>
+  </footer>
+
+  <script>
+    var t = document.getElementById('navToggle');
+    var l = document.getElementById('navLinks');
+    t.addEventListener('click', function () {
+      var open = l.classList.toggle('open');
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    l.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') l.classList.remove('open');
+    });
+  </script>
+</body>
+</html>

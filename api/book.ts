@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { sb, sbConfigured, validDate, sendMail, esc, OPEN_HOUR, CLOSE_HOUR } from "./_lib";
+import { sb, sbConfigured, validDate, sendMail, esc, OPEN_HOUR, CLOSE_HOUR, BUFFER_HOURS } from "./_lib";
 
 const TROY_INBOX = "info@thejavashoppe.org";
 
@@ -38,8 +38,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!ins.ok) return res.status(503).json({ error: "could not save the booking — please call us" });
   const booking = (ins.body as { id: string }[])[0];
 
-  // 2) slot claims — PK(date,hour) makes this the race-proof gate
-  const slots = Array.from({ length: hours }, (_, i) => ({ date, hour: start + i, booking_id: booking.id }));
+  // 2) slot claims — PK(date,hour) makes this the race-proof gate.
+  // Event hours PLUS a cleanup buffer after: the buffer hours are claimed
+  // as real slots, so they gray out for the next customer AND a neighbouring
+  // booking that would butt against this one hits the PK and is refused.
+  const eventHours = Array.from({ length: hours }, (_, i) => start + i);
+  const cleanupHours: number[] = [];
+  for (let h = start + hours; h < start + hours + BUFFER_HOURS && h < CLOSE_HOUR; h++) cleanupHours.push(h);
+  const slots = [...eventHours, ...cleanupHours].map((h) => ({ date, hour: h, booking_id: booking.id }));
   const claim = await sb("booked_slots", { method: "POST", body: JSON.stringify(slots) });
   if (!claim.ok) {
     await sb(`bookings?id=eq.${booking.id}`, { method: "DELETE" });

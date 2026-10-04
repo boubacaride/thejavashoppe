@@ -6,6 +6,10 @@ import crypto from "node:crypto";
 
 export const OPEN_HOUR = 8;
 export const CLOSE_HOUR = 22; // last bookable start is 21:00
+// Cleanup/turnover gap claimed AFTER every booking (Boubacar, 2026-10-03):
+// a 10-12 event also locks 12-13 so the next event can't butt against it.
+// One number — change to 2 for a two-hour cushion.
+export const BUFFER_HOURS = 1;
 
 const SB_URL = process.env.SUPABASE_URL ?? "";
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE ?? "";

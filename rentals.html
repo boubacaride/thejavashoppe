@@ -254,7 +254,7 @@
             <p class="r-slot-label">Pick your start time <span class="r-hint">(length comes from your hours above)</span></p>
             <div id="bkDayStatus" class="r-day-status" hidden></div>
             <div class="r-slots" id="bkSlots"><p class="r-slot-hint">Choose a date to see available times.</p></div>
-            <p class="r-slot-legend"><span class="r-slot r-slot-mini"></span> available &nbsp; <span class="r-slot r-slot-mini r-slot-taken"></span> already booked</p>
+            <p class="r-slot-legend"><span class="r-slot r-slot-mini"></span> available &nbsp; <span class="r-slot r-slot-mini r-slot-taken"></span> booked or cleanup</p>
           </div>
           <label>Anything we should know? <span class="r-hint">(optional)</span>
             <textarea id="bkNotes" name="notes" rows="2"></textarea>
@@ -448,7 +448,7 @@
       }
       el.hidden = false;
       el.className = 'r-day-status';
-      el.textContent = 'Already booked that day: ' + ranges.join(', ') + '. Every other time is open.';
+      el.textContent = 'Unavailable that day (booked + cleanup): ' + ranges.join(', ') + '. Every other time is open.';
     }
 
     function refreshAvailability() {

@@ -44,6 +44,32 @@
       </div>
     </div>
 
+    <div class="adm-block">
+      <div>
+        <h2>Block out a date or time</h2>
+        <p>Blocking a personal event? Reserve it here and customers can't book over it — it grays out on the booking page just like a real booking.</p>
+      </div>
+      <form id="blockForm" class="adm-block-form">
+        <label>Date
+          <input type="date" id="blkDate" required />
+        </label>
+        <label class="adm-allday">
+          <input type="checkbox" id="blkAllDay" /> Whole day
+        </label>
+        <label id="blkStartWrap">From
+          <select id="blkStart"></select>
+        </label>
+        <label id="blkHoursWrap">Hours
+          <select id="blkHours"></select>
+        </label>
+        <label>Reason <span class="r-hint">(optional)</span>
+          <input type="text" id="blkReason" placeholder="e.g. Private event" maxlength="120" />
+        </label>
+        <button type="submit" class="btn btn-accent btn-sm" id="blkSubmit">Block this time</button>
+        <span id="blkMsg" class="adm-qr-msg"></span>
+      </form>
+    </div>
+
     <div class="adm-table-wrap">
       <table class="adm-table" id="admTable">
         <thead>
@@ -129,23 +155,28 @@
         $('admEmpty').hidden = rows.length > 0;
         rows.forEach(function (b) {
           var tr = document.createElement('tr');
+          var isBlock = b.kind === 'block';
           if (b.status === 'cancelled') tr.className = 'adm-cancelled';
+          else if (isBlock) tr.className = 'adm-block-row';
           tr.innerHTML =
             '<td>' + esc(b.date) + '</td>' +
             '<td>' + hh(b.start_hour) + '–' + hh(b.start_hour + b.hours) + '</td>' +
-            '<td>' + esc(b.name) + '</td>' +
-            '<td><a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a></td>' +
-            '<td><a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a></td>' +
-            '<td class="adm-sum">' + esc(b.summary || '') + '</td>' +
+            '<td>' + (isBlock ? '⛔ ' : '') + esc(b.name) + '</td>' +
+            '<td>' + (isBlock ? '—' : '<a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a>') + '</td>' +
+            '<td>' + (isBlock ? '—' : '<a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a>') + '</td>' +
+            '<td class="adm-sum">' + (isBlock ? 'Owner block' : esc(b.summary || '')) + '</td>' +
             '<td>' + esc(b.total || '') + '</td>' +
-            '<td>' + esc(b.status) + '</td>' +
+            '<td>' + (isBlock ? 'blocked' : esc(b.status)) + '</td>' +
             '<td></td>';
           if (b.status === 'confirmed') {
             var btn = document.createElement('button');
             btn.className = 'btn btn-dark btn-sm';
-            btn.textContent = 'Cancel';
+            btn.textContent = isBlock ? 'Unblock' : 'Cancel';
             btn.addEventListener('click', function () {
-              if (!confirm('Cancel ' + b.name + "'s booking on " + b.date + '? The slot frees up immediately.')) return;
+              var msg = isBlock
+                ? 'Unblock ' + b.date + ' ' + hh(b.start_hour) + '–' + hh(b.start_hour + b.hours) + '? Customers can book it again.'
+                : 'Cancel ' + b.name + "'s booking on " + b.date + '? The slot frees up immediately.';
+              if (!confirm(msg)) return;
               fetch('/api/admin/bookings', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -162,6 +193,45 @@
     }
 
     document.getElementById('admRefresh').addEventListener('click', loadBookings);
+
+    // ── Block-out form (owner reserves personal time) ──────────────────
+    var OPEN_H = 8, CLOSE_H = 22;
+    (function initBlockForm() {
+      var ss = $('blkStart'), hs = $('blkHours');
+      for (var h = OPEN_H; h < CLOSE_H; h++) {
+        var o = document.createElement('option'); o.value = h; o.textContent = hh(h); ss.appendChild(o);
+      }
+      for (var n = 1; n <= CLOSE_H - OPEN_H; n++) {
+        var o2 = document.createElement('option'); o2.value = n; o2.textContent = n + (n > 1 ? ' hours' : ' hour'); hs.appendChild(o2);
+      }
+      $('blkDate').min = new Date().toISOString().slice(0, 10);
+      $('blkAllDay').addEventListener('change', function () {
+        var on = this.checked;
+        $('blkStartWrap').style.display = on ? 'none' : '';
+        $('blkHoursWrap').style.display = on ? 'none' : '';
+      });
+    })();
+
+    $('blockForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var date = $('blkDate').value;
+      if (!date) { $('blkMsg').textContent = 'Pick a date.'; return; }
+      var allDay = $('blkAllDay').checked;
+      var body = { date: date, reason: $('blkReason').value.trim(), allDay: allDay };
+      if (!allDay) { body.start_hour = Number($('blkStart').value); body.hours = Number($('blkHours').value); }
+      var btn = $('blkSubmit');
+      btn.disabled = true; $('blkMsg').textContent = 'Blocking…';
+      fetch('/api/admin/block', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+        btn.disabled = false;
+        if (!res.ok) { $('blkMsg').textContent = (res.j && res.j.error) || 'Could not block that time.'; return; }
+        $('blkMsg').textContent = 'Blocked ✓';
+        $('blkReason').value = '';
+        loadBookings();
+        setTimeout(function () { $('blkMsg').textContent = ''; }, 2500);
+      }).catch(function () { btn.disabled = false; $('blkMsg').textContent = 'Could not reach the server.'; });
+    });
 
     function drawQR() {
       QRCode.toCanvas($('qrCanvas'), QR_TARGET, { width: 220, margin: 2, color: { dark: '#1a0f0a', light: '#faf6f1' } });

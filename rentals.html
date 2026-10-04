@@ -482,8 +482,10 @@
     // the submit handler below threw on load and never attached, making the
     // whole form do nothing on click. (Boubacar caught it 2026-10-03.)
     var bf = $('bookForm');
+    var bookingInFlight = false;
     bf.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (bookingInFlight) return; // ignore rapid repeat submits
       var name = $('bkName').value.trim();
       var phone = $('bkPhone').value.trim();
       var email = $('bkEmail').value.trim();
@@ -511,6 +513,7 @@
       var summary = 'Booking type: ' + typeLabel + '\n' + lines.join('\n') + (notes ? '\nNotes: ' + notes : '');
 
       var btn = $('bkSubmit');
+      bookingInFlight = true;
       btn.disabled = true;
       btn.textContent = 'Sending…';
       fetch('/api/book', {
@@ -528,6 +531,7 @@
         })
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); }).then(function (res) {
         if (!res.ok) {
+          bookingInFlight = false;
           btn.disabled = false;
           btn.textContent = 'Send booking request';
           if (res.status === 409) refreshAvailability();
@@ -536,13 +540,18 @@
           d.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
+        bookingInFlight = false;
+        btn.disabled = false;
+        btn.textContent = 'Send booking request';
         bf.hidden = true;
+        bf.style.display = 'none';
         d.hidden = false;
         d.innerHTML = '<p class="r-book-ok">✓ Thank you, ' + clean(name) + ' — your booking request is in!</p>' +
           '<p>' + (res.j.receiptSent ? 'A confirmation receipt is on its way to ' + clean(email) + '.' : 'We saved your request.') +
           ' The Java Shoppe will call you at ' + clean(phone) + ' to lock in the details. Estimated total ' + $('estTotal').textContent + '.</p>';
         d.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }).catch(function () {
+        bookingInFlight = false;
         btn.disabled = false;
         btn.textContent = 'Send booking request';
         d.hidden = false;

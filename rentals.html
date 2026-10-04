@@ -478,6 +478,10 @@
       $('estHours').addEventListener('change', function () { selectedStart = null; renderSlots(); describeDay(); });
     })();
 
+    // The booking form itself — this definition was lost in a rewrite, so
+    // the submit handler below threw on load and never attached, making the
+    // whole form do nothing on click. (Boubacar caught it 2026-10-03.)
+    var bf = $('bookForm');
     bf.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = $('bkName').value.trim();

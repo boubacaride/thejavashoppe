@@ -297,6 +297,10 @@
     var cart = { hybrid: false, kitchen: false, monitors: 0 };
     var $ = function (id) { return document.getElementById(id); };
     var money = function (n) { return '$' + (Math.round(n * 100) / 100).toLocaleString('en-US'); };
+    // HTML-escape user input before putting it in the confirmation message.
+    // (This was missing — its absence crashed the thank-you render, so a
+    //  successful booking showed nothing. Boubacar caught it 2026-10-03.)
+    var clean = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
 
     function estimate() {
       var r = RATES[$('estType').value];

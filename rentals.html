@@ -418,6 +418,26 @@
         el.textContent = 'This whole day is open — pick any time.';
         return;
       }
+      // Entire day gone (Boubacar, 2026-10-03): say it in one loud line.
+      if (takenHours.length >= CLOSE_H - OPEN_H) {
+        el.hidden = false;
+        el.className = 'r-day-status r-day-full';
+        el.textContent = 'This entire date is booked out — please pick another date.';
+        return;
+      }
+      // Day not full, but no opening long enough for the chosen hours.
+      var dur = estHoursNow(), anyFit = false;
+      for (var h = OPEN_H; h + dur <= CLOSE_H; h++) {
+        var free = true;
+        for (var k = h; k < h + dur; k++) if (takenHours.indexOf(k) !== -1) { free = false; break; }
+        if (free) { anyFit = true; break; }
+      }
+      if (!anyFit) {
+        el.hidden = false;
+        el.className = 'r-day-status r-day-full';
+        el.textContent = 'No opening long enough for ' + dur + ' hour' + (dur > 1 ? 's' : '') + ' on this date — shorten your hours or pick another date.';
+        return;
+      }
       var ranges = [];
       var sorted = takenHours.slice().sort(function (a, b) { return a - b; });
       var start = sorted[0], prev = sorted[0];
@@ -451,7 +471,7 @@
       var today = new Date();
       dateInput.min = today.toISOString().slice(0, 10);
       dateInput.addEventListener('change', refreshAvailability);
-      $('estHours').addEventListener('change', function () { selectedStart = null; renderSlots(); });
+      $('estHours').addEventListener('change', function () { selectedStart = null; renderSlots(); describeDay(); });
     })();
 
     bf.addEventListener('submit', function (e) {

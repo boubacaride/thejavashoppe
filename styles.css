@@ -720,3 +720,4 @@ a { color: inherit; text-decoration: none; }
 .r-day-open { background: #e8f2ec; border-color: rgba(31, 97, 64, 0.25); color: #1f6140; }
 .r-slot-legend { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted-foreground); margin: 10px 0 0; }
 .r-slot-mini { display: inline-block; width: 22px; height: 14px; padding: 0; pointer-events: none; }
+.r-day-full { background: #f8e8e4; border-color: rgba(181, 77, 36, 0.35); color: #8a2f12; }

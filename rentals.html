@@ -251,8 +251,10 @@
             <input type="date" id="bkDate" name="date" required />
           </label>
           <div class="r-slot-wrap">
-            <p class="r-slot-label">Pick your start time <span class="r-hint">(grayed out = already booked; length comes from your hours above)</span></p>
+            <p class="r-slot-label">Pick your start time <span class="r-hint">(length comes from your hours above)</span></p>
+            <div id="bkDayStatus" class="r-day-status" hidden></div>
             <div class="r-slots" id="bkSlots"><p class="r-slot-hint">Choose a date to see available times.</p></div>
+            <p class="r-slot-legend"><span class="r-slot r-slot-mini"></span> available &nbsp; <span class="r-slot r-slot-mini r-slot-taken"></span> already booked</p>
           </div>
           <label>Anything we should know? <span class="r-hint">(optional)</span>
             <textarea id="bkNotes" name="notes" rows="2"></textarea>
@@ -404,6 +406,31 @@
       }
     }
 
+    // The day's schedule in words (Boubacar, 2026-10-03): a grayed button
+    // alone can read as "the site is broken" — this line says plainly which
+    // windows are already booked, anonymously, as soon as a date is picked.
+    function describeDay() {
+      var el = $('bkDayStatus');
+      if (!$('bkDate').value) { el.hidden = true; return; }
+      if (!takenHours.length) {
+        el.hidden = false;
+        el.className = 'r-day-status r-day-open';
+        el.textContent = 'This whole day is open — pick any time.';
+        return;
+      }
+      var ranges = [];
+      var sorted = takenHours.slice().sort(function (a, b) { return a - b; });
+      var start = sorted[0], prev = sorted[0];
+      for (var i = 1; i <= sorted.length; i++) {
+        if (i < sorted.length && sorted[i] === prev + 1) { prev = sorted[i]; continue; }
+        ranges.push(slotLabel(start) + '–' + slotLabel(prev + 1));
+        if (i < sorted.length) { start = sorted[i]; prev = sorted[i]; }
+      }
+      el.hidden = false;
+      el.className = 'r-day-status';
+      el.textContent = 'Already booked that day: ' + ranges.join(', ') + '. Every other time is open.';
+    }
+
     function refreshAvailability() {
       var date = $('bkDate').value;
       if (!date) return;
@@ -411,10 +438,11 @@
       $('bkSlots').innerHTML = '<p class="r-slot-hint">Checking availability…</p>';
       fetch('/api/availability?date=' + encodeURIComponent(date))
         .then(function (r) { return r.json(); })
-        .then(function (d) { takenHours = d.taken || []; renderSlots(); })
+        .then(function (d) { takenHours = d.taken || []; renderSlots(); describeDay(); })
         .catch(function () {
           takenHours = [];
           renderSlots();
+          describeDay();
         });
     }
 

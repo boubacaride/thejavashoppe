@@ -710,3 +710,13 @@ a { color: inherit; text-decoration: none; }
 .adm-qr-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .adm-qr-msg { font-size: .82rem; color: var(--primary); }
 #qrCanvas { border: 1px solid var(--border); border-radius: 10px; background: var(--background); }
+
+/* Day schedule line + legend (so "taken" never reads as "broken") */
+.r-day-status {
+  font-size: 0.85rem; font-weight: 500; color: var(--foreground);
+  background: var(--muted); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 12px; margin: 0 0 10px;
+}
+.r-day-open { background: #e8f2ec; border-color: rgba(31, 97, 64, 0.25); color: #1f6140; }
+.r-slot-legend { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted-foreground); margin: 10px 0 0; }
+.r-slot-mini { display: inline-block; width: 22px; height: 14px; padding: 0; pointer-events: none; }

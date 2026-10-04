@@ -480,11 +480,17 @@
       var phone = $('bkPhone').value.trim();
       var email = $('bkEmail').value.trim();
       var date = $('bkDate').value;
-      if (!name || !phone || !email) return;
       var d = $('bookDone');
+      if (!name || !phone || !email) {
+        d.hidden = false;
+        d.innerHTML = '<p class="r-book-err">Please add your name, phone, and email so we can confirm.</p>';
+        d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       if (!date || selectedStart === null) {
         d.hidden = false;
         d.innerHTML = '<p class="r-book-err">Pick a date and an available start time first.</p>';
+        d.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
 
@@ -519,18 +525,21 @@
           if (res.status === 409) refreshAvailability();
           d.hidden = false;
           d.innerHTML = '<p class="r-book-err">' + clean((res.j && res.j.error) || 'That did not go through — please call (330) 310-8535.') + '</p>';
+          d.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
         bf.hidden = true;
         d.hidden = false;
-        d.innerHTML = '<p class="r-book-ok">✓ Thanks, ' + clean(name) + '. Your slot is booked.</p>' +
-          '<p>' + (res.j.receiptSent ? 'A receipt is on its way to ' + clean(email) + '.' : 'We got your request.') +
-          ' The Java Shoppe will call you at ' + clean(phone) + ' to confirm the details. Estimated total ' + $('estTotal').textContent + '.</p>';
+        d.innerHTML = '<p class="r-book-ok">✓ Thank you, ' + clean(name) + ' — your booking request is in!</p>' +
+          '<p>' + (res.j.receiptSent ? 'A confirmation receipt is on its way to ' + clean(email) + '.' : 'We saved your request.') +
+          ' The Java Shoppe will call you at ' + clean(phone) + ' to lock in the details. Estimated total ' + $('estTotal').textContent + '.</p>';
+        d.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }).catch(function () {
         btn.disabled = false;
         btn.textContent = 'Send booking request';
         d.hidden = false;
         d.innerHTML = '<p class="r-book-err">Sorry, that did not go through. Please call (330) 310-8535 and we will book you right away.</p>';
+        d.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
 
     });

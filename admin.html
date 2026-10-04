@@ -37,7 +37,11 @@
         <p class="label">Owner's panel</p>
         <h1>Bookings</h1>
       </div>
-      <button class="btn btn-dark btn-sm" id="admLogout">Log out</button>
+      <div class="adm-head-actions">
+        <span id="admFresh" class="adm-qr-msg"></span>
+        <button class="btn btn-accent btn-sm" id="admRefresh">Refresh</button>
+        <button class="btn btn-dark btn-sm" id="admLogout">Log out</button>
+      </div>
     </div>
 
     <div class="adm-table-wrap">
@@ -72,11 +76,18 @@
     function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
     function hh(h) { return (((h + 11) % 12) + 1) + (h < 12 ? 'am' : 'pm'); }
 
+    var pollTimer = null;
     function showPanel() {
       $('admLogin').hidden = true;
       $('admPanel').hidden = false;
       loadBookings();
       drawQR();
+      // Live counter view (Boubacar, 2026-10-03): new bookings appear on
+      // their own — poll every 30s and refresh when the tab wakes up.
+      if (!pollTimer) pollTimer = setInterval(loadBookings, 30000);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && !$('admPanel').hidden) loadBookings();
+      });
     }
 
     // Session probe: if the cookie is valid, bookings loads; else stay on login.
@@ -108,7 +119,10 @@
     });
 
     function loadBookings() {
-      fetch('/api/admin/bookings').then(function (r) { return r.json(); }).then(function (d) {
+      fetch('/api/admin/bookings').then(function (r) {
+        if (r.status === 401) { location.reload(); return Promise.reject(); }
+        return r.json();
+      }).then(function (d) {
         var rows = d.bookings || [];
         var tb = $('admTable').querySelector('tbody');
         tb.innerHTML = '';
@@ -142,8 +156,12 @@
           }
           tb.appendChild(tr);
         });
-      });
+        var now = new Date();
+        $('admFresh').textContent = 'Updated ' + now.toLocaleTimeString();
+      }).catch(function () { /* next poll retries */ });
     }
+
+    document.getElementById('admRefresh').addEventListener('click', loadBookings);
 
     function drawQR() {
       QRCode.toCanvas($('qrCanvas'), QR_TARGET, { width: 220, margin: 2, color: { dark: '#1a0f0a', light: '#faf6f1' } });

@@ -25,24 +25,37 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const amount = Math.floor(Number(b.amount));
   const interval = b.interval === "month" ? "month" : "once";
 
+  // Program sponsorships (nav "Sponsor" dropdown) ride the same endpoint:
+  // a valid program changes the Stripe product name + the return URLs.
+  const PROGRAMS: Record<string, string> = {
+    "grief-support": "Grief Support Group",
+    "ladies-unfiltered": "Ladies Unfiltered",
+  };
+  const program = typeof b.program === "string" && PROGRAMS[b.program] ? b.program : null;
+
   if (!Number.isFinite(amount) || amount < 1 || amount > 10000) {
     return res.status(400).json({ error: "amount must be between $1 and $10,000" });
   }
 
+  const back = program ? `${SITE}/sponsor?program=${program}&` : `${SITE}/donate?`;
+  const label = program
+    ? `Sponsorship - ${PROGRAMS[program]} (The Java Shoppe)`
+    : "Donation - The Java Shoppe Community Center";
+
   const p = new URLSearchParams();
-  p.set("success_url", `${SITE}/donate?thanks=1`);
-  p.set("cancel_url", `${SITE}/donate?canceled=1`);
+  p.set("success_url", `${back}thanks=1`);
+  p.set("cancel_url", `${back}canceled=1`);
   p.set("line_items[0][quantity]", "1");
   p.set("line_items[0][price_data][currency]", "usd");
   p.set("line_items[0][price_data][unit_amount]", String(amount * 100));
   if (interval === "month") {
     p.set("mode", "subscription");
-    p.set("line_items[0][price_data][product_data][name]", "Monthly donation - The Java Shoppe Community Center");
+    p.set("line_items[0][price_data][product_data][name]", `Monthly ${label.charAt(0).toLowerCase()}${label.slice(1)}`);
     p.set("line_items[0][price_data][recurring][interval]", "month");
   } else {
     p.set("mode", "payment");
     p.set("submit_type", "donate");
-    p.set("line_items[0][price_data][product_data][name]", "Donation - The Java Shoppe Community Center");
+    p.set("line_items[0][price_data][product_data][name]", label);
   }
 
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {

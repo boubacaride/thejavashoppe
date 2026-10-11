@@ -21,6 +21,15 @@
       <a href="events.html">Events</a>
       <a href="rentals.html" aria-current="page">Rentals &amp; Pricing</a>
       <a href="donate.html">Donate</a>
+      <div class="nav-drop">
+        <button type="button" class="nav-drop-btn" aria-haspopup="true" aria-expanded="false">Sponsor
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-drop-menu">
+          <a href="sponsor.html?program=grief-support">Grief Support Group</a>
+          <a href="sponsor.html?program=ladies-unfiltered">Ladies Unfiltered</a>
+        </div>
+      </div>
       <a class="btn btn-dark btn-sm" href="index.html#visit">Visit Us</a>
     </nav>
     <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false">
@@ -562,5 +571,17 @@
 
     });
   </script>
+<script>
+(function () {
+  var d = document.querySelector(".nav-drop"), b = document.querySelector(".nav-drop-btn");
+  if (!b) return;
+  b.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var open = d.classList.toggle("open");
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function () { d.classList.remove("open"); b.setAttribute("aria-expanded", "false"); });
+})();
+</script>
 </body>
 </html>

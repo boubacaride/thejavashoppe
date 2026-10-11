@@ -92,12 +92,26 @@
       </div>
       <canvas id="qrCanvas" width="220" height="220" aria-label="QR code to the events page"></canvas>
     </div>
+
+    <div class="adm-qr">
+      <div>
+        <h2>Donations QR code</h2>
+        <p>Print it and post it around the building. Scanning it opens <span class="adm-mono">thejavashoppe.com/donate</span> — one-time or monthly giving.</p>
+        <div class="adm-qr-actions">
+          <button class="btn btn-accent btn-sm" id="qrDonDownload">Download PNG</button>
+          <button class="btn btn-dark btn-sm" id="qrDonCopy">Copy image</button>
+          <span id="qrDonMsg" class="adm-qr-msg"></span>
+        </div>
+      </div>
+      <canvas id="qrDonCanvas" width="220" height="220" aria-label="QR code to the donation page"></canvas>
+    </div>
   </section>
 
   <script src="vendor/qrcode.min.js"></script>
   <script>
     var $ = function (id) { return document.getElementById(id); };
     var QR_TARGET = 'https://thejavashoppe.com/events';
+    var QR_DONATE = 'https://thejavashoppe.com/donate';
 
     function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
     function hh(h) { return (((h + 11) % 12) + 1) + (h < 12 ? 'am' : 'pm'); }
@@ -235,33 +249,38 @@
 
     function drawQR() {
       QRCode.toCanvas($('qrCanvas'), QR_TARGET, { width: 220, margin: 2, color: { dark: '#1a0f0a', light: '#faf6f1' } });
+      QRCode.toCanvas($('qrDonCanvas'), QR_DONATE, { width: 220, margin: 2, color: { dark: '#1a0f0a', light: '#faf6f1' } });
     }
 
-    $('qrDownload').addEventListener('click', function () {
-      // Re-render large for print quality, then restore the preview.
-      QRCode.toDataURL(QR_TARGET, { width: 1024, margin: 2 }, function (err, url) {
-        if (err) return;
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'javashoppe-events-qr.png';
-        a.click();
-        $('qrMsg').textContent = 'Downloaded ✓';
-        setTimeout(function () { $('qrMsg').textContent = ''; }, 2000);
-      });
-    });
-
-    $('qrCopy').addEventListener('click', function () {
-      $('qrCanvas').toBlob(function (blob) {
-        if (!blob || !navigator.clipboard || !window.ClipboardItem) {
-          $('qrMsg').textContent = 'Copy not supported here — use Download.';
-          return;
-        }
-        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
-          $('qrMsg').textContent = 'Copied ✓';
-          setTimeout(function () { $('qrMsg').textContent = ''; }, 2000);
+    // One wiring for both QR panels (events + donations)
+    function wireQR(target, canvasId, dlBtn, copyBtn, msgId, filename) {
+      $(dlBtn).addEventListener('click', function () {
+        // Re-render large for print quality.
+        QRCode.toDataURL(target, { width: 1024, margin: 2 }, function (err, url) {
+          if (err) return;
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.click();
+          $(msgId).textContent = 'Downloaded ✓';
+          setTimeout(function () { $(msgId).textContent = ''; }, 2000);
         });
       });
-    });
+      $(copyBtn).addEventListener('click', function () {
+        $(canvasId).toBlob(function (blob) {
+          if (!blob || !navigator.clipboard || !window.ClipboardItem) {
+            $(msgId).textContent = 'Copy not supported here — use Download.';
+            return;
+          }
+          navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+            $(msgId).textContent = 'Copied ✓';
+            setTimeout(function () { $(msgId).textContent = ''; }, 2000);
+          });
+        });
+      });
+    }
+    wireQR(QR_TARGET, 'qrCanvas', 'qrDownload', 'qrCopy', 'qrMsg', 'javashoppe-events-qr.png');
+    wireQR(QR_DONATE, 'qrDonCanvas', 'qrDonDownload', 'qrDonCopy', 'qrDonMsg', 'javashoppe-donate-qr.png');
   </script>
 </body>
 </html>

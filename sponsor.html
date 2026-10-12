@@ -47,6 +47,9 @@
     Pick the program you want to stand behind.</p>
     <div class="spon-cards">
       <a class="spon-card" href="sponsor.html?program=grief-support">
+        <div class="img-frame spon-card-photo">
+          <img src="images/grief-support.jpg" alt="A diverse support circle sharing coffee and comfort at The Java Shoppe" />
+        </div>
         <p class="label">Program</p>
         <h3>Grief Support Group</h3>
         <p>A safe, steady room for neighbors walking through loss. Your sponsorship
@@ -54,6 +57,9 @@
         <span class="text-link">Sponsor this group →</span>
       </a>
       <a class="spon-card" href="sponsor.html?program=ladies-unfiltered">
+        <div class="img-frame spon-card-photo">
+          <img src="images/ladies-unfiltered.jpg" alt="A diverse group of women laughing together over coffee at The Java Shoppe" />
+        </div>
         <p class="label">Program</p>
         <h3>Ladies Unfiltered</h3>
         <p>Real conversations, genuine connections, a stronger you. An empowering
@@ -73,6 +79,21 @@
         <h2 id="spTitle">Sponsor this program.</h2>
         <p class="don-lede" id="spLede1"></p>
         <p class="don-lede" id="spLede2"></p>
+        <ul class="spon-pillars" id="spPillars" hidden></ul>
+        <div class="img-frame spon-photo" id="spPhotoWrap" hidden>
+          <img id="spPhoto" src="" alt="" />
+        </div>
+        <div class="spon-event" id="spEvent" hidden>
+          <p class="don-step">Next gathering</p>
+          <dl id="spEventList"></dl>
+        </div>
+        <div class="spon-flyer" id="spFlyerWrap" hidden>
+          <p class="don-step">Event flyer</p>
+          <a id="spFlyerLink" href="" target="_blank" rel="noopener">
+            <img id="spFlyer" src="" alt="" loading="lazy" />
+          </a>
+          <p class="don-fine">Tap the flyer to view or save it full size.</p>
+        </div>
         <p class="don-fine">
           Payments are processed securely by Stripe. We never see or store your
           card details. Monthly sponsorships can be canceled anytime, just call
@@ -160,13 +181,28 @@
         title: 'Sponsor the Grief Support Group.',
         lede1: 'Loss is heavy, and nobody should carry it alone. Our grief support group gives neighbors a safe, steady room to talk, listen, and heal together.',
         lede2: 'Your sponsorship covers the facilitator, materials, and warm coffee, and keeps every seat completely free for anyone who needs one.',
-        thanks: 'Your support keeps the Grief Support Group free and open for everyone who needs it. A receipt is on its way to your email.'
+        thanks: 'Your support keeps the Grief Support Group free and open for everyone who needs it. A receipt is on its way to your email.',
+        photo: 'images/grief-support.jpg',
+        photoAlt: 'A diverse support circle sharing coffee and comfort at The Java Shoppe'
       },
       'ladies-unfiltered': {
         title: 'Sponsor Ladies Unfiltered.',
         lede1: 'Real conversations. Genuine connections. A stronger you. Ladies Unfiltered is an empowering women’s series at the Java Shoppe where women meet, share their stories, laugh, and leave inspired.',
-        lede2: 'Your sponsorship keeps this welcoming space going: the room, the light appetizers, the warm coffee, and free seats for every woman who walks in.',
-        thanks: 'Your support keeps Ladies Unfiltered free and open for every woman who walks in. A receipt is on its way to your email.'
+        lede2: 'Support this empowering women’s series and help us continue creating a welcoming space for real conversations. Your sponsorship covers the room, the light appetizers, and the warm coffee, and keeps every seat free for every woman who walks in.',
+        thanks: 'Your support keeps Ladies Unfiltered free and open for every woman who walks in. A receipt is on its way to your email.',
+        photo: 'images/ladies-unfiltered.jpg',
+        photoAlt: 'Five women of different backgrounds laughing together over coffee at The Java Shoppe',
+        pillars: ['Meet amazing women', 'Share your story', 'Laugh, be inspired', 'Light appetizers served'],
+        event: [
+          ['When', 'Tuesday, November 3, 2026'],
+          ['Program', '7:00 to 8:30 PM · program & discussion'],
+          ['Stay & connect', 'Until 9:00 PM'],
+          ['Where', 'The Java Shoppe Community Gathering Center · 1078 Brown Street, Akron, Ohio'],
+          ['Kickoff topic', '“Who are you when you’re not taking care of everybody else?”'],
+          ['Questions', 'Berphine T · (330) 475-9630']
+        ],
+        flyer: 'images/ladies-unfiltered-flyer.jpg',
+        flyerAlt: 'Ladies Unfiltered kickoff flyer: Tuesday, November 3, 2026, 7:00 to 8:30 PM at The Java Shoppe Community Gathering Center, 1078 Brown Street, Akron, Ohio. Contact Berphine T, (330) 475-9630.'
       }
     };
 
@@ -182,6 +218,38 @@
       $('spLede1').textContent = P.lede1;
       $('spLede2').textContent = P.lede2;
       $('spThanksText').textContent = P.thanks;
+      if (P.photo) {
+        $('spPhoto').src = P.photo;
+        $('spPhoto').alt = P.photoAlt || '';
+        $('spPhotoWrap').hidden = false;
+      }
+      if (P.pillars) {
+        var ul = $('spPillars');
+        P.pillars.forEach(function (txt) {
+          var li = document.createElement('li');
+          li.textContent = txt;
+          ul.appendChild(li);
+        });
+        ul.hidden = false;
+      }
+      if (P.flyer) {
+        $('spFlyer').src = P.flyer;
+        $('spFlyer').alt = P.flyerAlt || '';
+        $('spFlyerLink').href = P.flyer;
+        $('spFlyerWrap').hidden = false;
+      }
+      if (P.event) {
+        var dl = $('spEventList');
+        P.event.forEach(function (row) {
+          var dt = document.createElement('dt');
+          dt.textContent = row[0];
+          var dd = document.createElement('dd');
+          dd.textContent = row[1];
+          dl.appendChild(dt);
+          dl.appendChild(dd);
+        });
+        $('spEvent').hidden = false;
+      }
       document.title = P.title.replace('Sponsor the ', '').replace('Sponsor ', '').replace('.', '') + ' · Sponsor · The Java Shoppe';
     }
 

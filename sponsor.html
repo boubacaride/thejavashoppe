@@ -87,13 +87,6 @@
           <p class="don-step">Next gathering</p>
           <dl id="spEventList"></dl>
         </div>
-        <div class="spon-flyer" id="spFlyerWrap" hidden>
-          <p class="don-step">Event flyer</p>
-          <a id="spFlyerLink" href="" target="_blank" rel="noopener">
-            <img id="spFlyer" src="" alt="" loading="lazy" />
-          </a>
-          <p class="don-fine">Tap the flyer to view or save it full size.</p>
-        </div>
         <p class="don-fine">
           Payments are processed securely by Stripe. We never see or store your
           card details. Monthly sponsorships can be canceled anytime, just call
@@ -192,7 +185,12 @@
         thanks: 'Your support keeps Ladies Unfiltered free and open for every woman who walks in. A receipt is on its way to your email.',
         photo: 'images/ladies-unfiltered.jpg',
         photoAlt: 'Five women of different backgrounds laughing together over coffee at The Java Shoppe',
-        pillars: ['Meet Amazing Women', 'Share Your Story', 'Laugh, Be Inspired', 'Light Appetizers Will Be Served'],
+        pillars: [
+          { icon: 'women', text: 'Meet Amazing Women' },
+          { icon: 'story', text: 'Share Your Story' },
+          { icon: 'spark', text: 'Laugh, Be Inspired' },
+          { icon: 'plate', text: 'Light Appetizers Will Be Served' }
+        ],
         event: [
           ['When', 'Tuesday, November 3, 2026'],
           ['Program & discussion', '7:00 PM to 8:30 PM'],
@@ -201,10 +199,21 @@
           ['Kickoff topic', '“Who Are You When You’re Not Taking Care of Everybody Else?”'],
           ['More information', 'Berphine T · (330) 475-9630']
         ],
-        flyer: 'images/ladies-unfiltered-flyer.jpg',
-        flyerAlt: 'Ladies Unfiltered kickoff flyer: Tuesday, November 3, 2026, 7:00 to 8:30 PM at The Java Shoppe Community Gathering Center, 1078 Brown Street, Akron, Ohio. Contact Berphine T, (330) 475-9630.'
       }
     };
+
+    // Pillar icons: hand-drawn stroke marks in the site accent, one per
+    // pillar (women, story, spark, plate). Kept inline so the pills need
+    // no extra requests.
+    var PILLAR_ICONS = {
+      women: '<path d="M8.5 11a2.6 2.6 0 1 0 0-5.2A2.6 2.6 0 0 0 8.5 11Zm7 0a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2ZM3.5 18.5c.5-3.2 2.4-4.8 5-4.8s4.5 1.6 5 4.8m-1.6-4.3c.7-.3 1.4-.5 2.1-.5 2.6 0 4.5 1.6 5 4.8"/>',
+      story: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 4v-4h-1A2.5 2.5 0 0 1 4 13.5v-7Zm4 2.5h8M8 12h5"/>',
+      spark: '<path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8-4.8-1.7 4.8-1.7L12 3.5Zm6.5 11l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/>',
+      plate: '<path d="M12 19.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Zm0-4a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/>'
+    };
+    function pillarIcon(name) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (PILLAR_ICONS[name] || '') + '</svg>';
+    }
 
     var q = new URLSearchParams(window.location.search);
     var program = q.get('program');
@@ -225,18 +234,13 @@
       }
       if (P.pillars) {
         var ul = $('spPillars');
-        P.pillars.forEach(function (txt) {
+        P.pillars.forEach(function (p) {
           var li = document.createElement('li');
-          li.textContent = txt;
+          li.innerHTML = pillarIcon(p.icon);
+          li.appendChild(document.createTextNode(p.text));
           ul.appendChild(li);
         });
         ul.hidden = false;
-      }
-      if (P.flyer) {
-        $('spFlyer').src = P.flyer;
-        $('spFlyer').alt = P.flyerAlt || '';
-        $('spFlyerLink').href = P.flyer;
-        $('spFlyerWrap').hidden = false;
       }
       if (P.event) {
         var dl = $('spEventList');

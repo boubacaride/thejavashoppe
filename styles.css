@@ -904,7 +904,11 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--foreground); background: var(--secondary);
   border: 1px solid var(--border); border-radius: 999px;
-  padding: 7px 13px; white-space: nowrap;
+  padding: 7px 13px 7px 11px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.spon-pillars li svg {
+  width: 15px; height: 15px; flex: none; color: var(--accent);
 }
 .spon-flyer { margin-top: 1.6rem; max-width: 21rem; }
 .spon-flyer a { display: block; }

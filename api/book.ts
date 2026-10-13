@@ -29,11 +29,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   if (!sbConfigured()) return res.status(503).json({ error: "booking is temporarily down — please call (330) 310-8535" });
 
-  // 1) booking row
+  // 1) booking row — amount_cents parsed from the estimator total so the
+  // record book captures online bookings automatically (Charlie, 2026-10-13)
+  const amountCents = (() => {
+    const n = Number(total.replace(/[^0-9.]/g, ""));
+    return Number.isFinite(n) ? Math.round(n * 100) : 0;
+  })();
   const ins = await sb("bookings", {
     method: "POST",
     prefer: "return=representation",
-    body: JSON.stringify({ name, phone, email, date, start_hour: start, hours, summary, total }),
+    body: JSON.stringify({
+      name, phone, email, date, start_hour: start, hours, summary, total,
+      amount_cents: amountCents, payment_method: "online",
+    }),
   });
   if (!ins.ok) return res.status(503).json({ error: "could not save the booking — please call us" });
   const booking = (ins.body as { id: string }[])[0];

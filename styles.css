@@ -740,6 +740,17 @@ a { color: inherit; text-decoration: none; }
 
 /* Admin block-out controls */
 .adm-block { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-top: 22px; }
+.adm-rec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 44px; }
+.adm-rec-head h2 { font-family: "Playfair Display", serif; font-size: 1.5rem; margin: 0; }
+.adm-rec-head p { color: var(--muted-foreground); margin: 2px 0 0; }
+.adm-month { font-size: .85rem; color: var(--muted-foreground); display: flex; align-items: center; gap: 8px; }
+.adm-month input { font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.adm-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 16px; }
+.adm-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.adm-card .label { margin: 0 0 4px; }
+.adm-card strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.adm-card-net { border-color: var(--accent); }
+.adm-exp-row td { color: var(--muted-foreground); }
 .adm-block h2 { font-family: "Playfair Display", serif; font-size: 1.25rem; margin: 0 0 6px; }
 .adm-block p { color: var(--muted-foreground); margin: 0; max-width: 420px; }
 .adm-block-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }

@@ -80,6 +80,98 @@
       <p id="admEmpty" class="adm-empty" hidden>No bookings yet. They'll appear here the moment someone books.</p>
     </div>
 
+    <!-- ── Money & Records (Charlie's record book) ─────────────────── -->
+    <div class="adm-rec-head">
+      <div>
+        <h2>Money &amp; Records</h2>
+        <p>Every booking, cash or online, and every expense, one book.</p>
+      </div>
+      <label class="adm-month">Month <input type="month" id="recMonth" /></label>
+    </div>
+
+    <div class="adm-cards">
+      <div class="adm-card"><p class="label">Collected</p><strong id="recCollected">$0</strong></div>
+      <div class="adm-card"><p class="label">Still owed</p><strong id="recPending">$0</strong></div>
+      <div class="adm-card"><p class="label">Expenses</p><strong id="recExpenses">$0</strong></div>
+      <div class="adm-card adm-card-net"><p class="label">Net</p><strong id="recNet">$0</strong></div>
+    </div>
+
+    <div class="adm-block">
+      <div>
+        <h2>Book at the counter</h2>
+        <p>For your own event, or a customer paying cash. The time is claimed on the calendar exactly like an online booking, and the money lands in the record book.</p>
+      </div>
+      <form id="cashForm" class="adm-block-form">
+        <label>Date
+          <input type="date" id="cbDate" required />
+        </label>
+        <label>From
+          <select id="cbStart"></select>
+        </label>
+        <label>Hours
+          <select id="cbHours"></select>
+        </label>
+        <label>Who
+          <input type="text" id="cbName" placeholder="Customer name, or your event" maxlength="120" required />
+        </label>
+        <label>Phone <span class="r-hint">(optional)</span>
+          <input type="tel" id="cbPhone" maxlength="40" />
+        </label>
+        <label>Type
+          <select id="cbMethod">
+            <option value="cash">Customer · cash</option>
+            <option value="house">My own event</option>
+          </select>
+        </label>
+        <label id="cbAmountWrap">Amount ($)
+          <input type="number" id="cbAmount" min="0" step="0.01" placeholder="0.00" />
+        </label>
+        <label class="adm-allday" id="cbPaidWrap">
+          <input type="checkbox" id="cbPaid" checked /> Paid now
+        </label>
+        <button type="submit" class="btn btn-accent btn-sm" id="cbSubmit">Book it</button>
+        <span id="cbMsg" class="adm-qr-msg"></span>
+      </form>
+    </div>
+
+    <div class="adm-block">
+      <div>
+        <h2>Add an expense</h2>
+        <p>Supplies, repairs, coffee beans, whatever the Shoppe spends. It lands in the book and the month's numbers above.</p>
+      </div>
+      <form id="expForm" class="adm-block-form">
+        <label>What
+          <input type="text" id="expLabel" placeholder="e.g. Coffee beans" maxlength="160" required />
+        </label>
+        <label>Amount ($)
+          <input type="number" id="expAmount" min="0.01" step="0.01" placeholder="0.00" required />
+        </label>
+        <label>Date
+          <input type="date" id="expDate" />
+        </label>
+        <label>Paid with
+          <select id="expMethod">
+            <option value="cash">Cash</option>
+            <option value="card">Card</option>
+            <option value="check">Check</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-accent btn-sm" id="expSubmit">Add expense</button>
+        <span id="expMsg" class="adm-qr-msg"></span>
+      </form>
+    </div>
+
+    <div class="adm-table-wrap">
+      <table class="adm-table" id="recTable">
+        <thead>
+          <tr><th>Date</th><th>Entry</th><th>Type</th><th>Amount</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="recEmpty" class="adm-empty" hidden>Nothing recorded this month yet.</p>
+    </div>
+
     <div class="adm-qr">
       <div>
         <h2>Events QR code</h2>
@@ -121,6 +213,7 @@
       $('admLogin').hidden = true;
       $('admPanel').hidden = false;
       loadBookings();
+      loadRecords();
       drawQR();
       // Live counter view (Boubacar, 2026-10-03): new bookings appear on
       // their own — poll every 30s and refresh when the tab wakes up.
@@ -245,6 +338,148 @@
         loadBookings();
         setTimeout(function () { $('blkMsg').textContent = ''; }, 2500);
       }).catch(function () { btn.disabled = false; $('blkMsg').textContent = 'Could not reach the server.'; });
+    });
+
+    // ── Money & Records ─────────────────────────────────────────────
+    function money(cents) {
+      return '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    (function initRecForms() {
+      var ss = $('cbStart'), hs = $('cbHours');
+      for (var h = OPEN_H; h < CLOSE_H; h++) {
+        var o = document.createElement('option'); o.value = h; o.textContent = hh(h); ss.appendChild(o);
+      }
+      for (var n = 1; n <= CLOSE_H - OPEN_H; n++) {
+        var o2 = document.createElement('option'); o2.value = n; o2.textContent = n + (n > 1 ? ' hours' : ' hour'); hs.appendChild(o2);
+      }
+      var today = new Date().toISOString().slice(0, 10);
+      $('cbDate').value = today;
+      $('expDate').value = today;
+      $('recMonth').value = today.slice(0, 7);
+      $('cbMethod').addEventListener('change', function () {
+        var house = this.value === 'house';
+        $('cbAmountWrap').style.display = house ? 'none' : '';
+        $('cbPaidWrap').style.display = house ? 'none' : '';
+      });
+    })();
+
+    function loadRecords() {
+      var month = $('recMonth').value || new Date().toISOString().slice(0, 7);
+      fetch('/api/admin/records?month=' + encodeURIComponent(month)).then(function (r) {
+        if (r.status === 401) { location.reload(); return Promise.reject(); }
+        return r.json();
+      }).then(function (d) {
+        $('recCollected').textContent = money(d.totals.collected);
+        $('recPending').textContent = money(d.totals.pending);
+        $('recExpenses').textContent = money(d.totals.expenses);
+        $('recNet').textContent = money(d.totals.net);
+        $('recNet').style.color = d.totals.net < 0 ? '#a33' : '';
+
+        var rows = [];
+        (d.bookings || []).forEach(function (b) {
+          var cents = b.amount_cents != null ? b.amount_cents
+            : Math.round(Number(String(b.total || '').replace(/[^0-9.]/g, '')) * 100) || 0;
+          rows.push({
+            date: b.date, sort: b.date + 'T' + String(b.start_hour).padStart(2, '0'),
+            label: b.name + ' · ' + hh(b.start_hour) + '–' + hh(b.start_hour + b.hours),
+            type: b.payment_method === 'cash' ? 'Cash booking'
+              : b.payment_method === 'house' ? 'Own event' : 'Online booking',
+            cents: cents, booking: b
+          });
+        });
+        (d.ledger || []).forEach(function (l) {
+          rows.push({
+            date: l.entry_date, sort: l.entry_date + 'T99',
+            label: l.label, type: 'Expense · ' + l.method, cents: l.amount_cents, ledger: l
+          });
+        });
+        rows.sort(function (a, b) { return a.sort < b.sort ? -1 : 1; });
+
+        var tb = $('recTable').querySelector('tbody');
+        tb.innerHTML = '';
+        $('recEmpty').hidden = rows.length > 0;
+        rows.forEach(function (r0) {
+          var tr = document.createElement('tr');
+          var isExp = !!r0.ledger;
+          var isHouse = r0.booking && r0.booking.payment_method === 'house';
+          var status = isExp ? 'spent' : isHouse ? '—'
+            : r0.booking.paid ? 'collected ✓' : 'owed';
+          tr.innerHTML =
+            '<td>' + esc(r0.date) + '</td>' +
+            '<td class="adm-sum">' + esc(r0.label) + '</td>' +
+            '<td>' + esc(r0.type) + '</td>' +
+            '<td>' + (isExp ? '−' : '') + money(r0.cents) + '</td>' +
+            '<td>' + status + '</td>' +
+            '<td></td>';
+          if (isExp) tr.className = 'adm-exp-row';
+          var cell = tr.lastChild;
+          if (isExp) {
+            var del = document.createElement('button');
+            del.className = 'btn btn-dark btn-sm'; del.textContent = 'Delete';
+            del.addEventListener('click', function () {
+              if (!confirm('Delete this expense: ' + r0.label + '?')) return;
+              fetch('/api/admin/records?id=' + encodeURIComponent(r0.ledger.id), { method: 'DELETE' }).then(loadRecords);
+            });
+            cell.appendChild(del);
+          } else if (!isHouse && r0.cents > 0) {
+            var btn = document.createElement('button');
+            btn.className = 'btn ' + (r0.booking.paid ? 'btn-dark' : 'btn-accent') + ' btn-sm';
+            btn.textContent = r0.booking.paid ? 'Undo' : 'Mark collected';
+            btn.addEventListener('click', function () {
+              fetch('/api/admin/records', {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ booking_id: r0.booking.id, paid: !r0.booking.paid })
+              }).then(loadRecords);
+            });
+            cell.appendChild(btn);
+          }
+          tb.appendChild(tr);
+        });
+      }).catch(function () { /* next refresh retries */ });
+    }
+    $('recMonth').addEventListener('change', loadRecords);
+
+    $('cashForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = $('cbSubmit');
+      btn.disabled = true; $('cbMsg').textContent = 'Booking…';
+      fetch('/api/admin/cashbook', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: $('cbDate').value, start_hour: Number($('cbStart').value),
+          hours: Number($('cbHours').value), name: $('cbName').value.trim(),
+          phone: $('cbPhone').value.trim(), method: $('cbMethod').value,
+          amount: Number($('cbAmount').value) || 0, paidNow: $('cbPaid').checked
+        })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+        btn.disabled = false;
+        if (!res.ok) { $('cbMsg').textContent = (res.j && res.j.error) || 'Could not book.'; return; }
+        $('cbMsg').textContent = 'Booked ✓';
+        $('cbName').value = ''; $('cbPhone').value = ''; $('cbAmount').value = '';
+        loadBookings(); loadRecords();
+        setTimeout(function () { $('cbMsg').textContent = ''; }, 2500);
+      }).catch(function () { btn.disabled = false; $('cbMsg').textContent = 'Could not reach the server.'; });
+    });
+
+    $('expForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = $('expSubmit');
+      btn.disabled = true; $('expMsg').textContent = 'Saving…';
+      fetch('/api/admin/records', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          label: $('expLabel').value.trim(), amount: Number($('expAmount').value),
+          date: $('expDate').value, method: $('expMethod').value
+        })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+        btn.disabled = false;
+        if (!res.ok) { $('expMsg').textContent = (res.j && res.j.error) || 'Could not save.'; return; }
+        $('expMsg').textContent = 'Saved ✓';
+        $('expLabel').value = ''; $('expAmount').value = '';
+        loadRecords();
+        setTimeout(function () { $('expMsg').textContent = ''; }, 2500);
+      }).catch(function () { btn.disabled = false; $('expMsg').textContent = 'Could not reach the server.'; });
     });
 
     function drawQR() {

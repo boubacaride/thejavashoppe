@@ -23,10 +23,15 @@
     <h1>Sign in</h1>
     <form id="admLoginForm" class="adm-login">
       <label>Password
-        <input type="password" id="admPw" autocomplete="current-password" required />
+        <span class="pw-wrap">
+          <input type="password" id="admPw" autocomplete="current-password" required />
+          <button type="button" class="pw-eye" data-eye="admPw" aria-label="Show password"></button>
+        </span>
       </label>
       <button type="submit" class="btn btn-accent" id="admLoginBtn">Sign in</button>
       <p id="admLoginErr" class="r-book-err" hidden>Wrong password.</p>
+      <p class="adm-forgot"><button type="button" class="text-link-btn" id="admForgot">Forgot password?</button>
+        <span id="admForgotMsg" class="adm-qr-msg"></span></p>
     </form>
   </section>
 
@@ -206,6 +211,32 @@
     var QR_DONATE = 'https://thejavashoppe.com/donate';
 
     function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+
+    // Eye toggles: click to see what you're typing (Boubacar, 2026-10-13).
+    document.querySelectorAll('.pw-eye').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.dataset.eye);
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.classList.toggle('pw-eye-open', show);
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        input.focus();
+      });
+    });
+
+    // Forgot password → email a one-time reset link to the Shoppe's inbox.
+    document.getElementById('admForgot').addEventListener('click', function () {
+      var msg = document.getElementById('admForgotMsg');
+      msg.textContent = 'Sending…';
+      fetch('/api/admin/reset', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'request' })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+        msg.textContent = res.ok
+          ? 'Reset link sent to the Shoppe\'s email. It works once, for 30 minutes.'
+          : ((res.j && res.j.error) || 'Could not send the link.');
+      }).catch(function () { msg.textContent = 'Could not reach the server.'; });
+    });
     function hh(h) { return (((h + 11) % 12) + 1) + (h < 12 ? 'am' : 'pm'); }
 
     var pollTimer = null;

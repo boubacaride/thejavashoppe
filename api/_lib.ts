@@ -82,6 +82,42 @@ export function checkPassword(pw: string): boolean {
   return crypto.timingSafeEqual(a, b);
 }
 
+// ── Stored admin password (forgot-password flow, 2026-10-13) ───────────
+// Once Troy resets his password it lives in admin_auth (scrypt), and the
+// ADMIN_PASSWORD env becomes the fallback used only when no row exists.
+
+export function hashPassword(pw: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(pw, salt, 32).toString("hex");
+  return `s1:${salt}:${hash}`;
+}
+
+export function verifyPassword(pw: string, stored: string): boolean {
+  const [v, salt, hash] = stored.split(":");
+  if (v !== "s1" || !salt || !hash) return false;
+  const a = crypto.scryptSync(pw, salt, 32);
+  const b = Buffer.from(hash, "hex");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+export function sha256hex(s: string): string {
+  return crypto.createHash("sha256").update(s).digest("hex");
+}
+
+/** DB-first password check: stored hash wins; env is the bootstrap. */
+export async function checkPasswordLive(pw: string): Promise<boolean> {
+  if (sbConfigured()) {
+    try {
+      const r = await sb("admin_auth?id=eq.1&select=password_hash");
+      const row = (r.body as { password_hash: string | null }[] | null)?.[0];
+      if (r.ok && row?.password_hash) return verifyPassword(pw, row.password_hash);
+    } catch {
+      /* fall through to env */
+    }
+  }
+  return checkPassword(pw);
+}
+
 // ── Validation ──────────────────────────────────────────────────────────
 export function validDate(s: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;

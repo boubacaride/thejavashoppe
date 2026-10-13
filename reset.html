@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset password · The Java Shoppe</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="nav-logo" href="index.html">The Java Shoppe.</a>
+  </header>
+
+  <section class="adm" id="resetCard">
+    <p class="label">Owner's panel</p>
+    <h1>Set a new password</h1>
+    <form id="resetForm" class="adm-login">
+      <label>New password
+        <span class="pw-wrap">
+          <input type="password" id="rpPw" autocomplete="new-password" minlength="8" required />
+          <button type="button" class="pw-eye" data-eye="rpPw" aria-label="Show password"></button>
+        </span>
+      </label>
+      <label>Type it again
+        <span class="pw-wrap">
+          <input type="password" id="rpPw2" autocomplete="new-password" minlength="8" required />
+          <button type="button" class="pw-eye" data-eye="rpPw2" aria-label="Show password"></button>
+        </span>
+      </label>
+      <button type="submit" class="btn btn-accent" id="rpBtn">Save password</button>
+      <p id="rpErr" class="r-book-err" hidden></p>
+    </form>
+    <div id="rpDone" hidden>
+      <p>Password saved. You can sign in with it now.</p>
+      <p><a class="btn btn-accent" href="admin.html">Go to the admin panel</a></p>
+    </div>
+  </section>
+
+  <script>
+    var $ = function (id) { return document.getElementById(id); };
+    document.querySelectorAll('.pw-eye').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = $(btn.dataset.eye);
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.classList.toggle('pw-eye-open', show);
+        input.focus();
+      });
+    });
+
+    var token = new URLSearchParams(location.search).get('token') || '';
+    if (!/^[a-f0-9]{64}$/.test(token)) {
+      $('resetForm').hidden = true;
+      $('rpErr').textContent = 'This reset link is not valid. Go to the admin page and tap "Forgot password?" for a fresh one.';
+      $('rpErr').hidden = false;
+    }
+
+    $('resetForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      $('rpErr').hidden = true;
+      if ($('rpPw').value !== $('rpPw2').value) {
+        $('rpErr').textContent = 'The two passwords do not match.';
+        $('rpErr').hidden = false;
+        return;
+      }
+      $('rpBtn').disabled = true;
+      fetch('/api/admin/reset', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set', token: token, password: $('rpPw').value })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+        $('rpBtn').disabled = false;
+        if (!res.ok) {
+          $('rpErr').textContent = (res.j && res.j.error) || 'Could not save the password.';
+          $('rpErr').hidden = false;
+          return;
+        }
+        $('resetForm').hidden = true;
+        $('rpDone').hidden = false;
+      }).catch(function () {
+        $('rpBtn').disabled = false;
+        $('rpErr').textContent = 'Could not reach the server.';
+        $('rpErr').hidden = false;
+      });
+    });
+  </script>
+</body>
+</html>

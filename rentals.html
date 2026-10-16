@@ -387,6 +387,24 @@
     });
     estimate();
 
+    // ---- return from Stripe Checkout: a quiet banner, no popups ----
+    (function () {
+      var q = new URLSearchParams(window.location.search);
+      if (!q.has('paid') && !q.has('paylater')) return;
+      var el = document.createElement('div');
+      el.setAttribute('role', 'status');
+      el.style.cssText = 'max-width:720px;margin:18px auto 0;padding:14px 18px;border-radius:12px;font-weight:600;text-align:center;' +
+        (q.has('paid')
+          ? 'background:#eaf6ee;color:#1d5c34;border:1px solid #bfe3cc;'
+          : 'background:#fdf3e4;color:#7a4b12;border:1px solid #f0d9b2;');
+      el.textContent = q.has('paid')
+        ? '✓ Payment received — your booking is confirmed. A receipt is in your email.'
+        : 'No problem — your booking request is saved. You can pay from the link in your email or at the counter.';
+      var host = document.querySelector('main') || document.body;
+      host.insertBefore(el, host.firstChild);
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    })();
+
     // ---- booking request → /api/book (real backend, 2026-10-03) ----
     // The date+slot picker replaces free-text times (Troy's ask): the whole
     // day renders, taken hours come back from /api/availability and gray out.
@@ -548,6 +566,11 @@
           d.hidden = false;
           d.innerHTML = '<p class="r-book-err">' + clean((res.j && res.j.error) || 'That did not go through — please call (330) 310-8535.') + '</p>';
           d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        if (res.j && res.j.checkout_url) {
+          btn.textContent = 'Taking you to secure payment…';
+          window.location.href = res.j.checkout_url;
           return;
         }
         bookingInFlight = false;

@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { sb, sbConfigured, validDate, sendMail, esc, OPEN_HOUR, CLOSE_HOUR, BUFFER_HOURS } from "./_lib";
+import { stripe, stripeConfigured } from "./_stripe";
 
 const TROY_INBOX = "info@thejavashoppe.org";
 
@@ -62,11 +63,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const hh = (h: number) => `${((h + 11) % 12) + 1}:00 ${h < 12 ? "AM" : "PM"}`;
   const windowStr = `${date}, ${hh(start)}–${hh(start + hours)}`;
+
+  // 2.5) Stripe Checkout — the money routes itself (Boubacar, 2026-10-16).
+  // Estimator totals are provisional, so the booking stands either way:
+  // paid flips via the webhook when the card clears. No Stripe configured
+  // or a $0 estimate → the flow behaves exactly as before.
+  let checkoutUrl: string | null = null;
+  if (stripeConfigured() && amountCents >= 50) {
+    try {
+      const session = await stripe("checkout/sessions", {
+        mode: "payment",
+        customer_email: email,
+        "line_items[0][price_data][currency]": "usd",
+        "line_items[0][price_data][unit_amount]": String(amountCents),
+        "line_items[0][price_data][product_data][name]": `The Java Shoppe — room rental ${windowStr}`,
+        "line_items[0][quantity]": "1",
+        "metadata[booking_id]": booking.id,
+        "payment_intent_data[metadata][booking_id]": booking.id,
+        success_url: "https://thejavashoppe.org/rentals.html?paid=1",
+        cancel_url: "https://thejavashoppe.org/rentals.html?paylater=1",
+      });
+      if (session.ok && typeof session.body.url === "string") checkoutUrl = session.body.url;
+    } catch { /* booking stands; Troy collects at the counter */ }
+  }
   const detailsHtml = `
     <p><b>${esc(name)}</b> — ${esc(phone)} — ${esc(email)}</p>
     <p><b>When:</b> ${esc(windowStr)}</p>
     ${summary ? `<p><b>Booking:</b><br>${esc(summary).replace(/\n/g, "<br>")}</p>` : ""}
-    ${total ? `<p><b>Estimated total:</b> ${esc(total)}</p>` : ""}`;
+    ${total ? `<p><b>Estimated total:</b> ${esc(total)}</p>` : ""}\n    ${checkoutUrl ? `<p><b>Payment:</b> customer was sent to card checkout.</p>` : ""}`;
 
   // 3) notify Troy (never blocks the booking)
   let troyMailed = false;
@@ -93,10 +117,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
        <p>We received your booking request for <b>${esc(windowStr)}</b>.</p>
        ${summary ? `<p>${esc(summary).replace(/\n/g, "<br>")}</p>` : ""}
        ${total ? `<p><b>Estimated total:</b> ${esc(total)} (final price confirmed by us)</p>` : ""}
+       ${checkoutUrl ? `<p><a href="${checkoutUrl}">Pay securely by card</a> — or pay at the counter.</p>` : ""}
        <p>We'll confirm shortly. Questions? Call (330) 310-8535.</p>
        <p>— The Java Shoppe, Akron</p>`,
     );
   } catch { /* receipt is best-effort */ }
 
-  return res.status(200).json({ ok: true, id: booking.id, receiptSent });
+  return res.status(200).json({ ok: true, id: booking.id, receiptSent, checkout_url: checkoutUrl });
 }

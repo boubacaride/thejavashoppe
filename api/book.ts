@@ -80,8 +80,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         "line_items[0][quantity]": "1",
         "metadata[booking_id]": booking.id,
         "payment_intent_data[metadata][booking_id]": booking.id,
-        success_url: "https://thejavashoppe.org/rentals.html?paid=1",
-        cancel_url: "https://thejavashoppe.org/rentals.html?paylater=1",
+        success_url: "https://thejavashoppe.com/rentals.html?paid=1",
+        cancel_url: "https://thejavashoppe.com/rentals.html?paylater=1",
       });
       if (session.ok && typeof session.body.url === "string") checkoutUrl = session.body.url;
     } catch { /* booking stands; Troy collects at the counter */ }
